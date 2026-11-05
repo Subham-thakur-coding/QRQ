@@ -1,0 +1,348 @@
+
+{% extends "base.html" %}
+
+{% block title %}Employee Management | QRQ{% endblock %}
+
+{% block content %}
+
+<div class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- Page Header -->
+    <section class="space-y-3">
+
+        <a href="{% url 'core:dashboard' %}"
+           class="inline-flex items-center gap-2 text-sm font-medium app-text-secondary transition hover:text-indigo-600">
+            <span aria-hidden="true">&larr;</span>
+            Back to Dashboard
+        </a>
+
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-indigo-500">
+                    Human Resources
+                </p>
+
+                <h1 class="mt-1 text-2xl font-bold app-text sm:text-3xl">
+                    Employee Management
+                </h1>
+
+                <p class="mt-1 text-sm app-text-secondary">
+                    Manage employee accounts, departments and employment status.
+                </p>
+            </div>
+
+            {% if business and user.role == "HR" or business and user.role == "ADMIN" %}
+            <a href="{% url 'hr:employee_create' %}?business={{ business.pk }}"
+               class="btn-primary inline-flex w-full items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium sm:w-auto">
+                + Add Employee
+            </a>
+            {% endif %}
+
+        </div>
+    </section>
+
+    <!-- Business Selector -->
+    {% if businesses|length > 1 %}
+    <section class="app-surface rounded-xl border app-border p-4 sm:p-5">
+
+        <form method="get" class="flex flex-col gap-3 sm:max-w-xl sm:flex-row sm:items-end">
+
+            <div class="min-w-0 flex-1">
+                <label for="business"
+                       class="mb-2 block text-sm font-medium app-text">
+                    Select Business
+                </label>
+
+                <select name="business"
+                        id="business"
+                        class="form-control w-full">
+
+                    {% for membership in businesses %}
+                    <option value="{{ membership.business_id }}"
+                        {% if business and business.pk == membership.business_id %}selected{% endif %}>
+                        {{ membership.business.name }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <button type="submit"
+                    class="btn-primary w-full rounded-lg px-5 py-2.5 text-sm font-medium sm:w-auto">
+                Switch Business
+            </button>
+
+        </form>
+
+    </section>
+    {% endif %}
+
+    {% if business %}
+
+    <!-- HR Navigation -->
+    {% include "hr/partials/navigation.html" with active_page="employees" %}
+
+    <!-- Employee Statistics -->
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+
+        <div class="app-surface rounded-xl border app-border p-4 sm:p-5">
+            <p class="text-sm app-text-secondary">
+                Total Employees
+            </p>
+
+            <p class="mt-2 text-2xl font-bold app-text tabular-nums">
+                {{ employees|length }}
+            </p>
+        </div>
+
+        <div class="app-surface rounded-xl border app-border p-4 sm:p-5">
+            <p class="text-sm app-text-secondary">
+                Active Employees
+            </p>
+
+            <p class="mt-2 text-2xl font-bold text-emerald-600 tabular-nums">
+                {{ active_count }}
+            </p>
+        </div>
+
+        <div class="app-surface rounded-xl border app-border p-4 sm:p-5">
+            <p class="text-sm app-text-secondary">
+                Selected Business
+            </p>
+
+            <p class="mt-2 truncate text-lg font-semibold app-text"
+               title="{{ business.name }}">
+                {{ business.name }}
+            </p>
+        </div>
+
+    </section>
+
+    <!-- Employee Directory -->
+    <section class="app-surface overflow-hidden rounded-xl border app-border">
+
+        <!-- Directory Header -->
+        <div class="flex flex-col gap-2 border-b app-border p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+
+            <div>
+                <h2 class="font-semibold app-text">
+                    Employee Directory
+                </h2>
+
+                <p class="mt-1 text-sm app-text-secondary">
+                    Employees registered under {{ business.name }}.
+                </p>
+            </div>
+
+            <span class="text-xs font-medium app-text-secondary">
+                {{ employees|length }} employee{{ employees|length|pluralize }}
+            </span>
+
+        </div>
+
+        {% if employees %}
+
+        <!-- Employee Table -->
+        <div class="overflow-x-auto">
+
+            <table class="w-full min-w-[750px] text-left text-sm">
+
+                <thead class="app-muted">
+                    <tr>
+                        <th scope="col" class="px-4 py-3 font-medium app-text-secondary sm:px-5">
+                            Employee
+                        </th>
+
+                        <th scope="col" class="px-4 py-3 font-medium app-text-secondary sm:px-5">
+                            Department
+                        </th>
+
+                        <th scope="col" class="px-4 py-3 font-medium app-text-secondary sm:px-5">
+                            Designation
+                        </th>
+
+                        <th scope="col" class="whitespace-nowrap px-4 py-3 font-medium app-text-secondary sm:px-5">
+                            Joining Date
+                        </th>
+
+                        <th scope="col" class="px-4 py-3 font-medium app-text-secondary sm:px-5">
+                            Status
+                        </th>
+
+                        {% if user.role == "HR" or user.role == "ADMIN" %}
+                        <th scope="col" class="px-4 py-3 text-right font-medium app-text-secondary sm:px-5">
+                            Action
+                        </th>
+                        {% endif %}
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y app-border">
+
+                    {% for employee in employees %}
+                    <tr class="transition hover:bg-black/[0.02] dark:hover:bg-white/[0.03]">
+
+                        <!-- Employee Details -->
+                        <td class="px-4 py-4 sm:px-5">
+                            <p class="font-medium app-text">
+                                {{ employee.user.username }}
+                            </p>
+
+                            <p class="mt-1 text-xs app-text-secondary">
+                                {{ employee.employee_id }}
+                            </p>
+
+                            <p class="mt-1 text-xs app-text-secondary">
+                                {{ employee.user.email|default:"—" }}
+                            </p>
+                        </td>
+
+                        <!-- Department -->
+                        <td class="px-4 py-4 app-text sm:px-5">
+                            {{ employee.department.name|default:"—" }}
+                        </td>
+
+                        <!-- Designation -->
+                        <td class="px-4 py-4 app-text sm:px-5">
+                            {{ employee.designation|default:"—" }}
+                        </td>
+
+                        <!-- Joining Date -->
+                        <td class="whitespace-nowrap px-4 py-4 app-text sm:px-5">
+                            {{ employee.joining_date|date:"d M Y"|default:"—" }}
+                        </td>
+
+                        <!-- Employment Status -->
+                        <td class="px-4 py-4 sm:px-5">
+                            {% if employee.is_active_employee and employee.user.is_active %}
+                            <span class="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-600">
+                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                                Active
+                            </span>
+                            {% else %}
+                            <span class="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-red-500/10 px-2.5 py-1 text-xs font-medium text-red-600">
+                                <span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>
+                                Inactive
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Employee Status Action -->
+                        {% if user.role == "HR" or user.role == "ADMIN" %}
+                        <td class="px-4 py-4 text-right sm:px-5">
+
+                            <form method="post"
+                                  action="{% url 'hr:employee_toggle_status' employee.employee_id %}?business={{ business.pk }}"
+                                  onsubmit="return confirm('Are you sure you want to {% if employee.is_active_employee and employee.user.is_active %}deactivate{% else %}activate{% endif %} this employee?');">
+
+                                {% csrf_token %}
+
+                                <input type="hidden"
+                                       name="business_id"
+                                       value="{{ business.pk }}">
+
+                                {% if employee.is_active_employee and employee.user.is_active %}
+                                <button type="submit"
+                                        class="text-sm font-medium text-red-600 transition hover:underline">
+                                    Deactivate
+                                </button>
+                                {% else %}
+                                <button type="submit"
+                                        class="text-sm font-medium text-emerald-600 transition hover:underline">
+                                    Activate
+                                </button>
+                                {% endif %}
+
+                            </form>
+
+                        </td>
+                        {% endif %}
+
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <!-- Empty State -->
+        <div class="px-5 py-12 text-center">
+
+            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="24" height="24"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="10" cy="7" r="4"/>
+                    <path d="M20 8v6M23 11h-6"/>
+                </svg>
+            </div>
+
+            <h3 class="mt-4 font-semibold app-text">
+                No employees registered yet
+            </h3>
+
+            <p class="mx-auto mt-2 max-w-md text-sm leading-6 app-text-secondary">
+                {% if user.role == "OWNER" %}
+                    No employees have been added to this business yet.
+                {% else %}
+                    Add your first employee to get started with staff management.
+                {% endif %}
+            </p>
+
+            {% if user.role == "HR" or user.role == "ADMIN" %}
+            <a href="{% url 'hr:employee_create' %}?business={{ business.pk }}"
+               class="btn-primary mt-5 inline-flex w-full items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium sm:w-auto">
+                + Add First Employee
+            </a>
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+    {% else %}
+
+    <!-- No Business Access -->
+    <section class="app-surface rounded-xl border app-border px-5 py-12 text-center">
+
+        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="24" height="24"
+                 viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 8v4M12 16h.01"/>
+            </svg>
+        </div>
+
+        <h2 class="mt-4 font-semibold app-text">
+            No business access available
+        </h2>
+
+        <p class="mx-auto mt-2 max-w-md text-sm leading-6 app-text-secondary">
+            Your account does not currently have an active business membership.
+            Contact the business owner.
+        </p>
+
+    </section>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

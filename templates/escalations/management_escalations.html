@@ -1,0 +1,480 @@
+
+{% extends "base.html" %}
+
+{% block title %}Escalation Management | QRQ{% endblock %}
+
+{% block content %}
+
+<div class="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- Header -->
+    <section>
+
+        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-500">
+            Administration
+        </p>
+
+        <h1 class="mt-1 text-2xl font-bold app-text sm:text-3xl">
+            Escalation Management
+        </h1>
+
+        <p class="mt-2 max-w-2xl text-sm leading-6 app-text-secondary">
+            Monitor customer complaints and manage their progress across your authorized businesses.
+        </p>
+
+    </section>
+
+    <!-- Summary -->
+    <section class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+
+        <div class="app-surface rounded-xl border app-border p-4 sm:p-5">
+
+            <p class="text-xs font-medium app-text-secondary sm:text-sm">
+                Total Complaints
+            </p>
+
+            <p class="mt-2 text-2xl font-bold app-text sm:text-3xl">
+                {{ total_complaints }}
+            </p>
+
+        </div>
+
+        <div class="rounded-xl border border-blue-500/20 bg-blue-500/5 p-4 sm:p-5">
+
+            <p class="text-xs font-medium text-blue-700 dark:text-blue-400 sm:text-sm">
+                Open Complaints
+            </p>
+
+            <p class="mt-2 text-2xl font-bold text-blue-700 dark:text-blue-400 sm:text-3xl">
+                {{ open_complaints }}
+            </p>
+
+        </div>
+
+        <div class="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 sm:p-5">
+
+            <p class="text-xs font-medium text-amber-700 dark:text-amber-400 sm:text-sm">
+                In Review
+            </p>
+
+            <p class="mt-2 text-2xl font-bold text-amber-700 dark:text-amber-400 sm:text-3xl">
+                {{ in_review_complaints }}
+            </p>
+
+        </div>
+
+        <div class="rounded-xl border border-red-500/20 bg-red-500/5 p-4 sm:p-5">
+
+            <p class="text-xs font-medium text-red-700 dark:text-red-400 sm:text-sm">
+                Unassigned
+            </p>
+
+            <p class="mt-2 text-2xl font-bold text-red-700 dark:text-red-400 sm:text-3xl">
+                {{ unassigned_complaints }}
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- Filters -->
+    <section class="app-surface rounded-xl border app-border p-4 sm:p-5">
+
+        <div class="mb-5">
+
+            <h2 class="text-base font-semibold app-text">
+                Filter Complaints
+            </h2>
+
+            <p class="mt-1 text-sm app-text-secondary">
+                Narrow down complaints using the available filters.
+            </p>
+
+        </div>
+
+        <form method="GET"
+              class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+
+            <!-- Status -->
+            <div class="min-w-0">
+
+                <label for="filter-status"
+                       class="mb-2 block text-sm font-medium app-text">
+                    Status
+                </label>
+
+                <select id="filter-status"
+                        name="status"
+                        class="form-control">
+
+                    <option value="">All Statuses</option>
+
+                    {% for value, label in statuses %}
+                    <option value="{{ value }}"
+                        {% if selected_status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <!-- Priority -->
+            <div class="min-w-0">
+
+                <label for="filter-priority"
+                       class="mb-2 block text-sm font-medium app-text">
+                    Priority
+                </label>
+
+                <select id="filter-priority"
+                        name="priority"
+                        class="form-control">
+
+                    <option value="">All Priorities</option>
+
+                    {% for value, label in priorities %}
+                    <option value="{{ value }}"
+                        {% if selected_priority == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <!-- Category -->
+            <div class="min-w-0">
+
+                <label for="filter-category"
+                       class="mb-2 block text-sm font-medium app-text">
+                    Category
+                </label>
+
+                <select id="filter-category"
+                        name="category"
+                        class="form-control">
+
+                    <option value="">All Categories</option>
+
+                    {% for value, label in categories %}
+                    <option value="{{ value }}"
+                        {% if selected_category == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <!-- Assignment -->
+            <div class="min-w-0">
+
+                <label for="filter-assigned"
+                       class="mb-2 block text-sm font-medium app-text">
+                    Assignment
+                </label>
+
+                <select id="filter-assigned"
+                        name="assigned"
+                        class="form-control">
+
+                    <option value="">All Complaints</option>
+
+                    <option value="yes"
+                        {% if selected_assigned == "yes" %}selected{% endif %}>
+                        Assigned
+                    </option>
+
+                    <option value="no"
+                        {% if selected_assigned == "no" %}selected{% endif %}>
+                        Unassigned
+                    </option>
+
+                </select>
+
+            </div>
+
+            <!-- Filter Actions -->
+            <div class="flex items-end gap-2">
+
+                <button type="submit"
+                        class="btn-primary flex-1 justify-center">
+
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         width="16" height="16"
+                         viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <path d="M4 5h16M7 12h10m-7 7h4"/>
+                    </svg>
+
+                    Apply
+
+                </button>
+
+                <a href="{% url 'escalations:management_list' %}"
+                   class="btn-secondary justify-center">
+                    Reset
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- Complaint List -->
+    <section class="app-surface overflow-hidden rounded-xl border app-border">
+
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b app-border p-4 sm:p-5">
+
+            <div>
+
+                <h2 class="font-semibold app-text">
+                    Customer Complaints
+                </h2>
+
+                <p class="mt-1 text-sm app-text-secondary">
+                    {{ escalations|length }} complaint(s) found with current filters.
+                </p>
+
+            </div>
+
+        </div>
+
+        {% if escalations %}
+
+        <div class="table-container">
+
+            <table class="w-full min-w-[900px] text-left text-sm">
+
+                <thead class="app-muted text-xs uppercase app-text-secondary">
+
+                    <tr>
+
+                        <th scope="col" class="px-5 py-4 font-semibold">
+                            Complaint
+                        </th>
+
+                        <th scope="col" class="px-5 py-4 font-semibold">
+                            Business
+                        </th>
+
+                        <th scope="col" class="px-5 py-4 font-semibold">
+                            Customer
+                        </th>
+
+                        <th scope="col" class="px-5 py-4 font-semibold">
+                            Priority
+                        </th>
+
+                        <th scope="col" class="px-5 py-4 font-semibold">
+                            Status
+                        </th>
+
+                        <th scope="col" class="px-5 py-4 font-semibold">
+                            Assigned Staff
+                        </th>
+
+                        <th scope="col" class="px-5 py-4 font-semibold">
+                            Action
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for escalation in escalations %}
+
+                    <tr class="border-t app-border transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.02]">
+
+                        <!-- Complaint -->
+                        <td class="max-w-xs px-5 py-4">
+
+                            <p class="break-words font-semibold app-text">
+                                {{ escalation.subject }}
+                            </p>
+
+                            <p class="mt-1 break-all font-mono text-xs app-text-secondary">
+                                {{ escalation.tracking_id }}
+                            </p>
+
+                            <p class="mt-1 text-xs app-text-secondary">
+                                {{ escalation.created_at|date:"d M Y" }}
+                            </p>
+
+                        </td>
+
+                        <!-- Business -->
+                        <td class="px-5 py-4 app-text-secondary">
+                            {{ escalation.business.name }}
+                        </td>
+
+                        <!-- Customer -->
+                        <td class="px-5 py-4 app-text-secondary">
+                            {{ escalation.customer.user.username }}
+                        </td>
+
+                        <!-- Priority -->
+                        <td class="px-5 py-4">
+
+                            {% if escalation.priority == "URGENT" %}
+
+                            <span class="inline-flex whitespace-nowrap rounded-full bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-700 dark:text-red-400">
+                                {{ escalation.get_priority_display }}
+                            </span>
+
+                            {% elif escalation.priority == "HIGH" %}
+
+                            <span class="inline-flex whitespace-nowrap rounded-full bg-orange-500/10 px-3 py-1.5 text-xs font-semibold text-orange-700 dark:text-orange-400">
+                                {{ escalation.get_priority_display }}
+                            </span>
+
+                            {% elif escalation.priority == "MEDIUM" %}
+
+                            <span class="inline-flex whitespace-nowrap rounded-full bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
+                                {{ escalation.get_priority_display }}
+                            </span>
+
+                            {% else %}
+
+                            <span class="inline-flex whitespace-nowrap rounded-full bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                                {{ escalation.get_priority_display }}
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <!-- Status -->
+                        <td class="px-5 py-4">
+
+                            {% if escalation.status == "OPEN" %}
+
+                            <span class="inline-flex whitespace-nowrap rounded-full bg-blue-500/10 px-3 py-1.5 text-xs font-semibold text-blue-700 dark:text-blue-400">
+                                {{ escalation.get_status_display }}
+                            </span>
+
+                            {% elif escalation.status == "IN_REVIEW" %}
+
+                            <span class="inline-flex whitespace-nowrap rounded-full bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
+                                {{ escalation.get_status_display }}
+                            </span>
+
+                            {% elif escalation.status == "RESOLVED" %}
+
+                            <span class="inline-flex whitespace-nowrap rounded-full bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                                {{ escalation.get_status_display }}
+                            </span>
+
+                            {% else %}
+
+                            <span class="inline-flex whitespace-nowrap rounded-full bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-700 dark:text-red-400">
+                                {{ escalation.get_status_display }}
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <!-- Assigned Staff -->
+                        <td class="px-5 py-4">
+
+                            {% if escalation.assigned_to %}
+
+                            <span class="app-text-secondary">
+                                {{ escalation.assigned_to.username }}
+                            </span>
+
+                            {% else %}
+
+                            <span class="font-medium text-red-600 dark:text-red-400">
+                                Unassigned
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <!-- Action -->
+                        <td class="px-5 py-4">
+
+                            <a href="{% url 'escalations:management_detail' escalation.tracking_id %}"
+                               class="app-link inline-flex items-center gap-2 whitespace-nowrap text-sm font-semibold">
+
+                                Manage
+
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                     width="16" height="16"
+                                     viewBox="0 0 24 24"
+                                     fill="none" stroke="currentColor"
+                                     stroke-width="1.8"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round">
+                                    <path d="M5 12h14m-7-7 7 7-7 7"/>
+                                </svg>
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <!-- Empty State -->
+        <div class="px-5 py-14 text-center">
+
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full app-muted app-text-secondary">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="26" height="26"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="M4 4h16v16H4z"/>
+                    <path d="M8 9h8M8 13h8m-8 4h5"/>
+                </svg>
+
+            </div>
+
+            <h3 class="mt-4 text-lg font-semibold app-text">
+                No Complaints Found
+            </h3>
+
+            <p class="mt-2 text-sm app-text-secondary">
+                There are no complaints matching your current filters.
+            </p>
+
+            <a href="{% url 'escalations:management_list' %}"
+               class="app-link mt-4 inline-flex text-sm font-medium">
+                Clear filters
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

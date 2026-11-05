@@ -1,0 +1,276 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    {% if attendance_record %}Correct Attendance{% else %}Add Attendance{% endif %} | QRQ
+{% endblock %}
+
+{% block content %}
+
+<div class="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- Page Header -->
+    <section class="space-y-3">
+
+        <a href="{% url 'staff:attendance_management' %}?business={{ business.pk }}"
+           class="inline-flex items-center gap-2 text-sm font-medium app-text-secondary transition hover:text-indigo-600">
+            <span aria-hidden="true">&larr;</span>
+            Back to Attendance Management
+        </a>
+
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-500">
+                Human Resources
+            </p>
+
+            <h1 class="mt-1 text-2xl font-bold app-text sm:text-3xl">
+                {% if attendance_record %}
+                    Correct Attendance
+                {% else %}
+                    Add Missing Attendance
+                {% endif %}
+            </h1>
+
+            <p class="mt-2 text-sm app-text-secondary">
+                {{ business.name }} · Enter the employee's correct attendance details.
+            </p>
+        </div>
+
+    </section>
+
+    <!-- Attendance Form -->
+    <section class="app-surface overflow-hidden rounded-xl border app-border">
+
+        <!-- Form Heading -->
+        <div class="border-b app-border p-5 sm:p-6">
+
+            <div class="flex items-start gap-3">
+
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600">
+
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         width="21" height="21"
+                         viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="17" rx="2"/>
+                        <path d="M16 2v4M8 2v4M3 10h18"/>
+                        <path d="M12 14v4M10 16h4"/>
+                    </svg>
+
+                </div>
+
+                <div class="min-w-0">
+                    <h2 class="font-semibold app-text">
+                        Attendance Details
+                    </h2>
+
+                    <p class="mt-1 text-sm app-text-secondary">
+                        {% if attendance_record %}
+                            Update the existing attendance record.
+                        {% else %}
+                            Create a manual attendance record for an employee.
+                        {% endif %}
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <form method="post" class="space-y-6 p-5 sm:p-6">
+
+            {% csrf_token %}
+
+            <input type="hidden"
+                   name="business_id"
+                   value="{{ business.pk }}">
+
+            <!-- Form Errors -->
+            {% if form.non_field_errors %}
+            <div role="alert"
+                 class="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-600 dark:text-red-400">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            <!-- Employee Information -->
+            <section class="space-y-4">
+
+                <div>
+                    <h3 class="text-sm font-semibold app-text">
+                        01. Employee Information
+                    </h3>
+
+                    <p class="mt-1 text-xs app-text-secondary">
+                        Select the employee whose attendance needs to be recorded.
+                    </p>
+                </div>
+
+                <div class="min-w-0">
+
+                    <label for="{{ form.employee.id_for_label }}"
+                           class="mb-2 block text-sm font-medium app-text">
+                        Employee
+                    </label>
+
+                    {{ form.employee }}
+
+                    {% for error in form.employee.errors %}
+                    <p role="alert" class="mt-1 text-sm text-red-600 dark:text-red-400">
+                        {{ error }}
+                    </p>
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+            <div class="border-t app-border"></div>
+
+            <!-- Attendance Timing -->
+            <section class="space-y-4">
+
+                <div>
+                    <h3 class="text-sm font-semibold app-text">
+                        02. Attendance Timing
+                    </h3>
+
+                    <p class="mt-1 text-xs app-text-secondary">
+                        Enter the correct attendance date and working hours.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+
+                    <!-- Date -->
+                    <div class="min-w-0">
+
+                        <label for="{{ form.date.id_for_label }}"
+                               class="mb-2 block text-sm font-medium app-text">
+                            Attendance Date
+                        </label>
+
+                        {{ form.date }}
+
+                        {% for error in form.date.errors %}
+                        <p role="alert" class="mt-1 text-sm text-red-600 dark:text-red-400">
+                            {{ error }}
+                        </p>
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- Check-in -->
+                    <div class="min-w-0">
+
+                        <label for="{{ form.check_in.id_for_label }}"
+                               class="mb-2 block text-sm font-medium app-text">
+                            Check-in Time
+                        </label>
+
+                        {{ form.check_in }}
+
+                        {% for error in form.check_in.errors %}
+                        <p role="alert" class="mt-1 text-sm text-red-600 dark:text-red-400">
+                            {{ error }}
+                        </p>
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- Check-out -->
+                    <div class="min-w-0 sm:col-span-2">
+
+                        <label for="{{ form.check_out.id_for_label }}"
+                               class="mb-2 block text-sm font-medium app-text">
+                            Check-out Time
+                            <span class="font-normal app-text-secondary">(Optional)</span>
+                        </label>
+
+                        {{ form.check_out }}
+
+                        <p class="mt-1 text-xs app-text-secondary">
+                            Leave this empty if the employee has not checked out.
+                        </p>
+
+                        {% for error in form.check_out.errors %}
+                        <p role="alert" class="mt-1 text-sm text-red-600 dark:text-red-400">
+                            {{ error }}
+                        </p>
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Payroll Warning -->
+            <section class="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
+
+                <div class="flex items-start gap-3">
+
+                    <span class="mt-0.5 shrink-0 text-amber-600">
+
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="20" height="20"
+                             viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 8v4M12 16h.01"/>
+                        </svg>
+
+                    </span>
+
+                    <div class="min-w-0">
+
+                        <h3 class="text-sm font-semibold app-text">
+                            Important Payroll Information
+                        </h3>
+
+                        <p class="mt-1 text-sm app-text-secondary">
+                            Attendance corrections affect payroll calculations.
+                            Verify the employee, attendance date, check-in and
+                            check-out times before saving.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Form Actions -->
+            <div class="flex flex-col-reverse gap-3 border-t app-border pt-5 sm:flex-row sm:justify-end">
+
+                <a href="{% url 'staff:attendance_management' %}?business={{ business.pk }}"
+                   class="rounded-lg border app-border px-5 py-2.5 text-center text-sm font-medium app-text-secondary transition hover:bg-indigo-500/5">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="btn-primary w-full rounded-lg px-5 py-2.5 text-sm font-medium sm:w-auto">
+
+                    {% if attendance_record %}
+                        Save Correction
+                    {% else %}
+                        Add Attendance
+                    {% endif %}
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+{% endblock %}

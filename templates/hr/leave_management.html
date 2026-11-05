@@ -1,0 +1,398 @@
+
+{% extends "base.html" %}
+
+{% block title %}Leave Management | QRQ{% endblock %}
+
+{% block content %}
+
+<div class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- Page Header -->
+    <section class="space-y-3">
+
+        <a href="{% url 'core:dashboard' %}"
+           class="inline-flex items-center gap-2 text-sm font-medium app-text-secondary transition hover:text-indigo-600">
+            <span aria-hidden="true">&larr;</span>
+            Back to Dashboard
+        </a>
+
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-500">
+                Human Resources
+            </p>
+
+            <h1 class="mt-1 text-2xl font-bold app-text sm:text-3xl">
+                Leave Management
+            </h1>
+
+            <p class="mt-1 text-sm app-text-secondary">
+                Review employee leave applications and manage approval decisions.
+            </p>
+        </div>
+
+    </section>
+
+    <!-- HR Navigation -->
+    {% include "hr/partials/navigation.html" with active_page="leave" %}
+
+    <!-- Business Filter -->
+    <section class="app-surface rounded-xl border app-border p-4 sm:p-5">
+
+        <form method="get" class="flex flex-col gap-3 sm:flex-row sm:items-end">
+
+            <div class="min-w-0 w-full sm:max-w-sm">
+
+                <label for="business"
+                       class="mb-2 block text-sm font-medium app-text">
+                    Select Business
+                </label>
+
+                <select id="business"
+                        name="business"
+                        class="form-control w-full"
+                        {% if not businesses %}disabled{% endif %}>
+
+                    {% for membership in businesses %}
+                    <option value="{{ membership.business.pk }}"
+                        {% if business and business.pk == membership.business.pk %}selected{% endif %}>
+                        {{ membership.business.name }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <button type="submit"
+                    {% if not businesses %}disabled{% endif %}
+                    class="btn-primary w-full rounded-lg px-5 py-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">
+                Apply Filter
+            </button>
+
+        </form>
+
+        {% if not business %}
+        <p class="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-600"
+           role="status">
+            No active business access was found for your account. Please contact the Owner.
+        </p>
+        {% endif %}
+
+    </section>
+
+    {% if business %}
+
+    <!-- Summary -->
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+
+        <div class="app-surface rounded-xl border app-border p-4 sm:p-5">
+            <p class="text-sm app-text-secondary">
+                Total Requests
+            </p>
+
+            <p class="mt-2 text-2xl font-bold app-text tabular-nums">
+                {{ leave_requests|length }}
+            </p>
+
+            <p class="mt-1 text-xs app-text-secondary">
+                Applications in the current list.
+            </p>
+        </div>
+
+        <div class="app-surface rounded-xl border app-border p-4 sm:p-5">
+            <p class="text-sm app-text-secondary">
+                Pending Requests
+            </p>
+
+            <p class="mt-2 text-2xl font-bold text-amber-600 tabular-nums">
+                {{ pending_count }}
+            </p>
+
+            <p class="mt-1 text-xs app-text-secondary">
+                Applications waiting for review.
+            </p>
+        </div>
+
+        <div class="app-surface min-w-0 rounded-xl border app-border p-4 sm:p-5">
+            <p class="text-sm app-text-secondary">
+                Selected Business
+            </p>
+
+            <p class="mt-2 truncate text-lg font-semibold app-text"
+               title="{{ business.name }}">
+                {{ business.name }}
+            </p>
+
+            <p class="mt-1 text-xs app-text-secondary">
+                HR management workspace.
+            </p>
+        </div>
+
+    </section>
+
+    <!-- Leave Applications -->
+    <section class="space-y-4">
+
+        <div>
+            <h2 class="text-lg font-semibold app-text">
+                Employee Leave Applications
+            </h2>
+
+            <p class="mt-1 text-sm app-text-secondary">
+                Review pending applications and check previous decisions.
+            </p>
+        </div>
+
+        <div class="app-surface overflow-hidden rounded-xl border app-border">
+
+            {% if leave_requests %}
+
+            <div class="overflow-x-auto">
+
+                <table class="w-full min-w-[1050px] text-left text-sm">
+
+                    <thead class="app-muted">
+                        <tr>
+                            <th scope="col" class="px-4 py-4 font-semibold app-text-secondary sm:px-5">
+                                Employee
+                            </th>
+
+                            <th scope="col" class="px-4 py-4 font-semibold app-text-secondary sm:px-5">
+                                Leave Type
+                            </th>
+
+                            <th scope="col" class="px-4 py-4 font-semibold app-text-secondary sm:px-5">
+                                Dates
+                            </th>
+
+                            <th scope="col" class="px-4 py-4 font-semibold app-text-secondary sm:px-5">
+                                Reason
+                            </th>
+
+                            <th scope="col" class="px-4 py-4 font-semibold app-text-secondary sm:px-5">
+                                Status
+                            </th>
+
+                            <th scope="col" class="px-4 py-4 font-semibold app-text-secondary sm:px-5">
+                                Review
+                            </th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="divide-y app-border">
+
+                        {% for item in leave_requests %}
+
+                        <tr class="align-top transition hover:bg-black/[0.02] dark:hover:bg-white/[0.03]">
+
+                            <!-- Employee -->
+                            <td class="px-4 py-4 sm:px-5">
+
+                                <p class="font-medium app-text">
+                                    {{ item.employee.user.username }}
+                                </p>
+
+                                <p class="mt-1 text-xs app-text-secondary">
+                                    ID: {{ item.employee.employee_id }}
+                                </p>
+
+                                {% if item.employee.department %}
+                                <p class="mt-1 text-xs app-text-secondary">
+                                    {{ item.employee.department.name }}
+                                </p>
+                                {% endif %}
+
+                            </td>
+
+                            <!-- Leave Type -->
+                            <td class="whitespace-nowrap px-4 py-4 app-text sm:px-5">
+                                {{ item.get_leave_type_display }}
+                            </td>
+
+                            <!-- Leave Dates -->
+                            <td class="whitespace-nowrap px-4 py-4 app-text sm:px-5">
+
+                                <p class="font-medium">
+                                    {{ item.start_date|date:"d M Y" }}
+                                </p>
+
+                                <p class="mt-1 text-xs app-text-secondary">
+                                    to {{ item.end_date|date:"d M Y" }}
+                                </p>
+
+                            </td>
+
+                            <!-- Reason -->
+                            <td class="max-w-xs whitespace-normal px-4 py-4 app-text-secondary sm:px-5">
+                                {{ item.reason|linebreaksbr }}
+                            </td>
+
+                            <!-- Status -->
+                            <td class="px-4 py-4 sm:px-5">
+
+                                {% if item.status == "APPROVED" %}
+
+                                <span class="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                                    Approved
+                                </span>
+
+                                {% elif item.status == "REJECTED" %}
+
+                                <span class="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-red-500/10 px-3 py-1 text-xs font-semibold text-red-600">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>
+                                    Rejected
+                                </span>
+
+                                {% else %}
+
+                                <span class="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-600">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                                    Pending
+                                </span>
+
+                                {% endif %}
+
+                                {% if item.reviewed_by %}
+                                <p class="mt-2 text-xs app-text-secondary">
+                                    By {{ item.reviewed_by.username }}
+                                </p>
+                                {% endif %}
+
+                            </td>
+
+                            <!-- Review Actions -->
+                            <td class="min-w-[260px] px-4 py-4 sm:px-5">
+
+                                {% if item.status == "PENDING" %}
+
+                                <form method="post"
+                                      action="{% url 'hr:leave_review' item.pk %}?business={{ business.pk }}"
+                                      class="space-y-3">
+
+                                    {% csrf_token %}
+
+                                    <input type="hidden"
+                                           name="business_id"
+                                           value="{{ business.pk }}">
+
+                                    <div class="space-y-2">
+
+                                        <label for="comment-{{ item.pk }}"
+                                               class="block text-xs font-medium app-text">
+                                            HR Review Comment
+                                        </label>
+
+                                        <textarea id="comment-{{ item.pk }}"
+                                                  name="admin_comment"
+                                                  rows="3"
+                                                  placeholder="Add a comment..."
+                                                  class="form-control w-full resize-y text-xs"></textarea>
+
+                                        <p class="text-xs app-text-secondary">
+                                            A comment is required when rejecting.
+                                        </p>
+
+                                    </div>
+
+                                    <div class="flex flex-wrap gap-2">
+
+                                        <button type="submit"
+                                                name="action"
+                                                value="approve"
+                                                onclick="return confirm('Approve this leave application?')"
+                                                class="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-3 py-2 text-xs font-medium text-white transition hover:bg-emerald-700">
+                                            Approve
+                                        </button>
+
+                                        <button type="submit"
+                                                name="action"
+                                                value="reject"
+                                                onclick="return confirm('Reject this leave application?')"
+                                                class="inline-flex items-center justify-center rounded-lg bg-red-600 px-3 py-2 text-xs font-medium text-white transition hover:bg-red-700">
+                                            Reject
+                                        </button>
+
+                                    </div>
+
+                                </form>
+
+                                {% else %}
+
+                                <div class="space-y-2">
+
+                                    <p class="text-xs font-semibold app-text">
+                                        HR Comment
+                                    </p>
+
+                                    <p class="whitespace-normal text-xs leading-5 app-text-secondary">
+                                        {{ item.admin_comment|default:"No HR comment."|linebreaksbr }}
+                                    </p>
+
+                                    {% if item.reviewed_at %}
+                                    <p class="border-t app-border pt-2 text-xs app-text-secondary">
+                                        Reviewed on
+                                        {{ item.reviewed_at|date:"d M Y, h:i A" }}
+                                    </p>
+                                    {% endif %}
+
+                                </div>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <!-- Empty State -->
+            <div class="px-5 py-14 text-center">
+
+                <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         width="24" height="24"
+                         viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="17" rx="2"/>
+                        <path d="M16 2v4M8 2v4M3 10h18"/>
+                        <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01"/>
+                    </svg>
+                </div>
+
+                <h3 class="mt-4 font-semibold app-text">
+                    No Leave Applications
+                </h3>
+
+                <p class="mx-auto mt-2 max-w-md text-sm leading-6 app-text-secondary">
+                    Employee leave applications will appear here when submitted.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        <p class="text-xs leading-5 app-text-secondary">
+            Tip: Review the employee's leave dates and reason before approving or rejecting an application.
+        </p>
+
+    </section>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

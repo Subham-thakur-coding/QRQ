@@ -1,0 +1,242 @@
+
+{% extends "base.html" %}
+
+{% block title %}Counter Management | QRQ{% endblock %}
+
+{% block content %}
+
+<div class="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- PAGE HEADER -->
+    <section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                Operations Management
+            </p>
+            <h1 class="mt-1 text-2xl font-semibold app-text sm:text-3xl">
+                Counter Management
+            </h1>
+            <p class="mt-1 text-sm app-text-secondary">
+                Manage service counters and employee assignments.
+            </p>
+        </div>
+
+        {% if can_manage and business %}
+        <a href="{% url 'counters:counter_create' %}?business={{ business.pk }}"
+           class="btn-primary inline-flex items-center justify-center gap-2 self-start sm:self-auto">
+            <i class="bi bi-plus-lg"></i>
+            Add Counter
+        </a>
+        {% endif %}
+    </section>
+
+    <!-- BUSINESS SELECTOR -->
+    <section class="app-surface rounded-xl p-4 sm:p-5">
+        <form method="get" class="flex flex-col gap-3 sm:flex-row sm:items-end">
+
+            <div class="min-w-0 flex-1">
+                <label for="business" class="mb-2 block text-sm font-medium app-text">
+                    Select Business
+                </label>
+
+                <select id="business"
+                        name="business"
+                        class="form-control">
+                    {% for membership in businesses %}
+                    <option value="{{ membership.business.pk }}"
+                        {% if business.pk == membership.business.pk %}selected{% endif %}>
+                        {{ membership.business.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit"
+                    class="btn-secondary inline-flex items-center justify-center gap-2">
+                <i class="bi bi-arrow-repeat"></i>
+                View Business
+            </button>
+
+        </form>
+    </section>
+
+    {% if business %}
+
+        <!-- BUSINESS SUMMARY -->
+        <section class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <div>
+                <h2 class="text-lg font-semibold app-text">
+                    {{ business.name }}
+                </h2>
+                <p class="mt-1 text-sm app-text-secondary">
+                    {{ counters|length }} counter{{ counters|length|pluralize }}
+                </p>
+            </div>
+        </section>
+
+        {% if counters %}
+
+        <!-- COUNTER LIST -->
+        <section class="space-y-4">
+
+            {% for counter in counters %}
+
+            <article class="app-surface overflow-hidden rounded-xl">
+
+                <div class="flex flex-col justify-between gap-5 p-5 sm:p-6 lg:flex-row lg:items-start">
+
+                    <!-- COUNTER INFORMATION -->
+                    <div class="min-w-0 flex-1">
+
+                        <div class="flex flex-wrap items-center gap-2">
+
+                            <h3 class="text-lg font-semibold app-text">
+                                {{ counter.name }}
+                            </h3>
+
+                            <span class="rounded-md border app-border px-2.5 py-1 text-xs font-medium app-text-secondary">
+                                {{ counter.code }}
+                            </span>
+
+                            {% if counter.is_active %}
+                            <span class="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                                Active
+                            </span>
+                            {% else %}
+                            <span class="inline-flex items-center gap-1.5 rounded-md bg-gray-500/10 px-2.5 py-1 text-xs font-medium app-text-secondary">
+                                <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
+                                Inactive
+                            </span>
+                            {% endif %}
+
+                        </div>
+
+                        <div class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm app-text-secondary">
+                            <i class="bi bi-diagram-3"></i>
+                            <span>Department:</span>
+                            <span class="font-medium app-text">
+                                {{ counter.department.name }}
+                            </span>
+                        </div>
+
+                        <!-- ASSIGNED EMPLOYEES -->
+                        <div class="mt-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <p class="text-xs font-semibold uppercase tracking-wider app-text-secondary">
+                                    Assigned Employees
+                                </p>
+                                <span class="text-xs app-text-secondary">
+                                    {{ counter.assigned_staff_count }} assigned
+                                </span>
+                            </div>
+
+                            <div class="mt-3 flex flex-wrap gap-2">
+
+                                {% for staff in counter.assigned_staff.all %}
+                                <span class="inline-flex items-center gap-2 rounded-lg border app-border px-3 py-2 text-xs font-medium app-text">
+                                    <i class="bi bi-person-circle app-text-secondary"></i>
+                                    {{ staff.get_full_name|default:staff.username }}
+                                </span>
+                                {% empty %}
+                                <span class="text-sm app-text-secondary">
+                                    No employees assigned
+                                </span>
+                                {% endfor %}
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- MANAGEMENT ACTIONS -->
+                    {% if can_manage %}
+                    <div class="flex shrink-0 flex-wrap gap-2 border-t app-border pt-4 lg:border-t-0 lg:pt-0">
+
+                        <a href="{% url 'counters:counter_edit' counter.pk %}?business={{ business.pk }}"
+                           class="btn-secondary inline-flex items-center justify-center gap-2">
+                            <i class="bi bi-pencil"></i>
+                            Edit
+                        </a>
+
+                        <form method="post"
+                              action="{% url 'counters:counter_toggle_status' counter.pk %}?business={{ business.pk }}">
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="btn-secondary inline-flex items-center justify-center gap-2">
+                                {% if counter.is_active %}
+                                <i class="bi bi-pause-circle"></i>
+                                Deactivate
+                                {% else %}
+                                <i class="bi bi-play-circle"></i>
+                                Activate
+                                {% endif %}
+                            </button>
+                        </form>
+
+                    </div>
+                    {% endif %}
+
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        </section>
+
+        {% else %}
+
+        <!-- EMPTY COUNTER STATE -->
+        <section class="app-surface rounded-xl px-5 py-12 text-center sm:py-16">
+
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                <i class="bi bi-layout-three-columns text-2xl"></i>
+            </div>
+
+            <h3 class="mt-4 text-lg font-semibold app-text">
+                No counters found
+            </h3>
+
+            <p class="mx-auto mt-2 max-w-md text-sm app-text-secondary">
+                No counters have been created for this business yet.
+                Create a counter to start organizing service operations.
+            </p>
+
+            {% if can_manage %}
+            <a href="{% url 'counters:counter_create' %}?business={{ business.pk }}"
+               class="btn-primary mt-5 inline-flex items-center justify-center gap-2">
+                <i class="bi bi-plus-lg"></i>
+                Create First Counter
+            </a>
+            {% endif %}
+
+        </section>
+
+        {% endif %}
+
+    {% else %}
+
+        <!-- NO BUSINESS STATE -->
+        <section class="app-surface rounded-xl px-5 py-12 text-center">
+
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500">
+                <i class="bi bi-building-exclamation text-2xl"></i>
+            </div>
+
+            <h3 class="mt-4 font-semibold app-text">
+                No Business Available
+            </h3>
+
+            <p class="mt-2 text-sm app-text-secondary">
+                You do not currently have access to an active business.
+            </p>
+
+        </section>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,255 @@
+
+{% extends "base.html" %}
+
+{% block title %}Add Employee | QRQ{% endblock %}
+
+{% block content %}
+
+<div class="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- Page Header -->
+    <section class="space-y-3">
+
+        <a href="{% url 'hr:employee_list' %}?business={{ business.pk }}"
+           class="inline-flex items-center gap-2 text-sm font-medium app-text-secondary transition hover:text-indigo-600">
+            <span aria-hidden="true">&larr;</span>
+            Back to Employees
+        </a>
+
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-500">
+                Human Resources
+            </p>
+
+            <h1 class="mt-1 text-2xl font-bold app-text sm:text-3xl">
+                Register Employee
+            </h1>
+
+            <p class="mt-1 text-sm app-text-secondary">
+                Create a Staff login and employee record for {{ business.name }}.
+            </p>
+        </div>
+
+    </section>
+
+    <!-- HR Navigation -->
+    {% include "hr/partials/navigation.html" with active_page="employees" %}
+
+    <!-- Employee Form -->
+    <form method="post"
+          action="{% url 'hr:employee_create' %}?business={{ business.pk }}"
+          class="app-surface overflow-hidden rounded-xl border app-border">
+
+        {% csrf_token %}
+
+        <input type="hidden"
+               name="business_id"
+               value="{{ business.pk }}">
+
+        <!-- Form Introduction -->
+        <div class="border-b app-border p-4 sm:p-6">
+            <h2 class="text-lg font-semibold app-text">
+                New Employee Details
+            </h2>
+
+            <p class="mt-1 text-sm app-text-secondary">
+                Complete the account and employment information below.
+                Fields marked with <span class="text-red-500">*</span> are required.
+            </p>
+        </div>
+
+        <div class="space-y-7 p-4 sm:p-6">
+
+            <!-- General Form Errors -->
+            {% if form.non_field_errors %}
+            <div class="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-600"
+                 role="alert">
+
+                <p class="mb-1 font-semibold">
+                    Please correct the following:
+                </p>
+
+                {{ form.non_field_errors }}
+
+            </div>
+            {% endif %}
+
+            <!-- Account Information -->
+            <section class="space-y-5">
+
+                <div class="flex items-start gap-3">
+
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 text-sm font-semibold text-indigo-600">
+                        01
+                    </div>
+
+                    <div>
+                        <h2 class="font-semibold app-text">
+                            Account Information
+                        </h2>
+
+                        <p class="mt-1 text-sm app-text-secondary">
+                            These details will be used to create the employee's Staff login.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2">
+
+                    {% for field in form %}
+                        {% if field.name == "employee_id" or field.name == "username" or field.name == "email" or field.name == "phone_number" or field.name == "password1" or field.name == "password2" %}
+
+                        <div class="min-w-0 space-y-2">
+
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium app-text">
+                                {{ field.label }}
+
+                                {% if field.field.required %}
+                                <span class="text-red-500">*</span>
+                                {% endif %}
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.help_text %}
+                            <div class="text-xs leading-5 app-text-secondary">
+                                {{ field.help_text|safe }}
+                            </div>
+                            {% endif %}
+
+                            {% for error in field.errors %}
+                            <p class="text-sm text-red-600" role="alert">
+                                {{ error }}
+                            </p>
+                            {% endfor %}
+
+                        </div>
+
+                        {% endif %}
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+            <div class="border-t app-border"></div>
+
+            <!-- Employment Information -->
+            <section class="space-y-5">
+
+                <div class="flex items-start gap-3">
+
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-500/10 text-sm font-semibold text-sky-600">
+                        02
+                    </div>
+
+                    <div>
+                        <h2 class="font-semibold app-text">
+                            Employment Information
+                        </h2>
+
+                        <p class="mt-1 text-sm app-text-secondary">
+                            Set up the employee's department, designation and work assignments.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2">
+
+                    {% for field in form %}
+                        {% if field.name == "department" or field.name == "designation" or field.name == "joining_date" or field.name == "counters" %}
+
+                        <div class="min-w-0 space-y-2 {% if field.name == 'counters' %}sm:col-span-2{% endif %}">
+
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium app-text">
+                                {{ field.label }}
+
+                                {% if field.field.required %}
+                                <span class="text-red-500">*</span>
+                                {% endif %}
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.help_text %}
+                            <p class="text-xs leading-5 app-text-secondary">
+                                {{ field.help_text|safe }}
+                            </p>
+                            {% endif %}
+
+                            {% for error in field.errors %}
+                            <p class="text-sm text-red-600" role="alert">
+                                {{ error }}
+                            </p>
+                            {% endfor %}
+
+                        </div>
+
+                        {% endif %}
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+            <!-- Information Notice -->
+            <section class="rounded-xl border app-border p-4">
+
+                <div class="flex items-start gap-3">
+
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="20" height="20"
+                             viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M12 8v4M12 16h.01"/>
+                        </svg>
+                    </div>
+
+                    <div class="min-w-0">
+                        <h3 class="text-sm font-semibold app-text">
+                            Before creating the employee
+                        </h3>
+
+                        <ul class="mt-2 space-y-2 text-sm leading-5 app-text-secondary">
+                            <li>• Check the login details.</li>
+                            <li>• Select the correct department.</li>
+                            <li>• Assign counters where operational access is required.</li>
+                            <li>• Salary information can be configured separately under Salary Structures.</li>
+                        </ul>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- Form Actions -->
+        <div class="flex flex-col-reverse gap-3 border-t app-border bg-black/[0.02] p-4 dark:bg-white/[0.02] sm:flex-row sm:justify-end sm:p-6">
+
+            <a href="{% url 'hr:employee_list' %}?business={{ business.pk }}"
+               class="inline-flex w-full items-center justify-center rounded-lg border app-border px-5 py-2.5 text-sm font-medium app-text transition hover:bg-black/5 dark:hover:bg-white/5 sm:w-auto">
+                Cancel
+            </a>
+
+            <button type="submit"
+                    class="btn-primary w-full rounded-lg px-5 py-2.5 text-sm font-medium sm:w-auto">
+                Create Employee
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

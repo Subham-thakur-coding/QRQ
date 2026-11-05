@@ -1,0 +1,437 @@
+
+{% extends "base.html" %}
+
+{% block title %}Staff Escalations | QRQ{% endblock %}
+
+{% block content %}
+
+<div class="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- Header -->
+    <section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+
+        <div class="min-w-0">
+
+            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-500">
+                Customer Support
+            </p>
+
+            <h1 class="mt-1 text-2xl font-bold app-text sm:text-3xl">
+                Escalation Management
+            </h1>
+
+            <p class="mt-2 text-sm leading-6 app-text-secondary">
+                Review, claim and resolve customer complaints.
+            </p>
+
+        </div>
+
+        <div class="app-surface flex items-center justify-between gap-6 rounded-xl border app-border px-5 py-3 sm:min-w-44">
+
+            <div>
+                <p class="text-xs font-medium app-text-secondary">
+                    Total Complaints
+                </p>
+
+                <p class="mt-1 text-2xl font-bold app-text">
+                    {{ escalations|length }}
+                </p>
+            </div>
+
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg app-muted app-text-secondary">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="21" height="21"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="M4 4h16v16H4z"/>
+                    <path d="M8 9h8M8 13h8m-8 4h5"/>
+                </svg>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Filters -->
+    <section class="app-surface rounded-xl border app-border p-4 sm:p-5">
+
+        <div class="mb-5">
+
+            <h2 class="text-base font-semibold app-text">
+                Filter Complaints
+            </h2>
+
+            <p class="mt-1 text-sm app-text-secondary">
+                Find complaints by status, priority or category.
+            </p>
+
+        </div>
+
+        <form method="GET"
+              class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+            <!-- Status -->
+            <div>
+
+                <label for="filter-status"
+                       class="mb-2 block text-sm font-medium app-text">
+                    Status
+                </label>
+
+                <select id="filter-status"
+                        name="status"
+                        class="form-control">
+
+                    <option value="">All statuses</option>
+
+                    {% for value, label in statuses %}
+                    <option value="{{ value }}"
+                        {% if selected_status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <!-- Priority -->
+            <div>
+
+                <label for="filter-priority"
+                       class="mb-2 block text-sm font-medium app-text">
+                    Priority
+                </label>
+
+                <select id="filter-priority"
+                        name="priority"
+                        class="form-control">
+
+                    <option value="">All priorities</option>
+
+                    {% for value, label in priorities %}
+                    <option value="{{ value }}"
+                        {% if selected_priority == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <!-- Category -->
+            <div>
+
+                <label for="filter-category"
+                       class="mb-2 block text-sm font-medium app-text">
+                    Category
+                </label>
+
+                <select id="filter-category"
+                        name="category"
+                        class="form-control">
+
+                    <option value="">All categories</option>
+
+                    {% for value, label in categories %}
+                    <option value="{{ value }}"
+                        {% if selected_category == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <!-- Filter Actions -->
+            <div class="flex items-end gap-2">
+
+                <button type="submit"
+                        class="btn-primary flex-1 justify-center">
+
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         width="16" height="16"
+                         viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <path d="M4 5h16M7 12h10m-7 7h4"/>
+                    </svg>
+
+                    Apply
+
+                </button>
+
+                <a href="{% url 'escalations:staff_list' %}"
+                   class="btn-secondary justify-center">
+                    Reset
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- Complaint List -->
+    <section class="app-surface overflow-hidden rounded-xl border app-border">
+
+        <div class="border-b app-border px-4 py-4 sm:px-5">
+
+            <h2 class="font-semibold app-text">
+                Customer Complaints
+            </h2>
+
+            <p class="mt-1 text-sm app-text-secondary">
+                Review complaint details and current assignments.
+            </p>
+
+        </div>
+
+        {% for escalation in escalations %}
+
+        <article class="border-b app-border p-4 last:border-0 sm:p-5">
+
+            <div class="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+
+                <!-- Complaint Information -->
+                <div class="min-w-0 flex-1 space-y-3">
+
+                    <!-- Tracking ID, Category and Priority -->
+                    <div class="flex flex-wrap items-center gap-2">
+
+                        <span class="break-all font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                            {{ escalation.tracking_id }}
+                        </span>
+
+                        <span class="rounded-full app-muted px-3 py-1 text-xs font-medium app-text-secondary">
+                            {{ escalation.get_category_display }}
+                        </span>
+
+                        <!-- Priority -->
+                        {% if escalation.priority == "URGENT" %}
+
+                        <span class="rounded-full bg-red-500/10 px-3 py-1 text-xs font-semibold text-red-700 dark:text-red-400">
+                            {{ escalation.get_priority_display }}
+                        </span>
+
+                        {% elif escalation.priority == "HIGH" %}
+
+                        <span class="rounded-full bg-orange-500/10 px-3 py-1 text-xs font-semibold text-orange-700 dark:text-orange-400">
+                            {{ escalation.get_priority_display }}
+                        </span>
+
+                        {% elif escalation.priority == "MEDIUM" %}
+
+                        <span class="rounded-full bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-400">
+                            {{ escalation.get_priority_display }}
+                        </span>
+
+                        {% else %}
+
+                        <span class="rounded-full app-muted px-3 py-1 text-xs font-semibold app-text-secondary">
+                            {{ escalation.get_priority_display }}
+                        </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <!-- Subject -->
+                    <h3 class="break-words text-base font-semibold app-text sm:text-lg">
+                        {{ escalation.subject }}
+                    </h3>
+
+                    <!-- Complaint Metadata -->
+                    <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs app-text-secondary">
+
+                        <span class="inline-flex items-center gap-1.5">
+
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                 width="15" height="15"
+                                 viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor"
+                                 stroke-width="1.8"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round">
+                                <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-3"/>
+                                <path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/>
+                            </svg>
+
+                            {{ escalation.business.name }}
+
+                        </span>
+
+                        <span class="inline-flex items-center gap-1.5">
+
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                 width="15" height="15"
+                                 viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor"
+                                 stroke-width="1.8"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round">
+                                <circle cx="12" cy="8" r="4"/>
+                                <path d="M5 21a7 7 0 0 1 14 0"/>
+                            </svg>
+
+                            {% if escalation.customer.user.get_full_name %}
+                                {{ escalation.customer.user.get_full_name }}
+                            {% else %}
+                                {{ escalation.customer.user.username }}
+                            {% endif %}
+
+                        </span>
+
+                        <span class="inline-flex items-center gap-1.5">
+
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                 width="15" height="15"
+                                 viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor"
+                                 stroke-width="1.8"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="17" rx="2"/>
+                                <path d="M16 2v4M8 2v4M3 10h18"/>
+                            </svg>
+
+                            {{ escalation.created_at|date:"d M Y, h:i A" }}
+
+                        </span>
+
+                    </div>
+
+                    <!-- Assignment -->
+                    <div class="flex flex-wrap items-center gap-2 text-sm">
+
+                        <span class="app-text-secondary">
+                            Assigned to:
+                        </span>
+
+                        {% if escalation.assigned_to %}
+
+                        <span class="font-semibold text-indigo-600 dark:text-indigo-400">
+                            {{ escalation.assigned_to.username }}
+                        </span>
+
+                        {% else %}
+
+                        <span class="font-semibold text-amber-700 dark:text-amber-400">
+                            Unassigned
+                        </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                <!-- Status and Action -->
+                <div class="flex flex-col gap-3 border-t app-border pt-4 sm:flex-row sm:items-center sm:justify-between lg:shrink-0 lg:flex-col lg:items-end lg:border-0 lg:pt-0">
+
+                    <!-- Status -->
+                    <div>
+
+                        {% if escalation.status == "OPEN" %}
+
+                        <span class="inline-flex rounded-full bg-blue-500/10 px-3 py-1.5 text-xs font-semibold text-blue-700 dark:text-blue-400">
+                            {{ escalation.get_status_display }}
+                        </span>
+
+                        {% elif escalation.status == "IN_REVIEW" %}
+
+                        <span class="inline-flex rounded-full bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
+                            {{ escalation.get_status_display }}
+                        </span>
+
+                        {% elif escalation.status == "RESOLVED" %}
+
+                        <span class="inline-flex rounded-full bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                            {{ escalation.get_status_display }}
+                        </span>
+
+                        {% else %}
+
+                        <span class="inline-flex rounded-full bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-700 dark:text-red-400">
+                            {{ escalation.get_status_display }}
+                        </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <!-- Action -->
+                    <a href="{% url 'escalations:staff_detail' escalation.tracking_id %}"
+                       class="btn-primary flex w-full items-center justify-center gap-2 sm:w-auto">
+
+                        View Complaint
+
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="16" height="16"
+                             viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="M5 12h14m-7-7 7 7-7 7"/>
+                        </svg>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </article>
+
+        {% empty %}
+
+        <!-- Empty State -->
+        <div class="px-5 py-14 text-center">
+
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full app-muted app-text-secondary">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="26" height="26"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="M4 4h16v16H4z"/>
+                    <path d="M8 9h8M8 13h8m-8 4h5"/>
+                </svg>
+
+            </div>
+
+            <h3 class="mt-5 text-lg font-semibold app-text">
+                No Complaints Found
+            </h3>
+
+            <p class="mx-auto mt-2 max-w-md text-sm leading-6 app-text-secondary">
+                There are no complaints matching your selected filters.
+            </p>
+
+            <a href="{% url 'escalations:staff_list' %}"
+               class="app-link mt-4 inline-flex text-sm font-medium">
+                Clear filters
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,57 @@
+
+<nav class="app-surface flex flex-wrap items-center gap-2 rounded-xl border app-border p-2"
+     aria-label="HR management navigation">
+
+    <a href="{% url 'hr:employee_list' %}{% if business %}?business={{ business.pk }}{% endif %}"
+       {% if active_page == "employees" %}aria-current="page"{% endif %}
+       class="{% if active_page == 'employees' %}bg-black/5 font-semibold app-text dark:bg-white/10{% else %}app-text-secondary hover:bg-black/5 hover:dark:bg-white/5{% endif %} rounded-lg px-3 py-2 text-sm transition-colors">
+        Employees
+    </a>
+
+    <a href="{% url 'departments:department_list' %}{% if business %}?business={{ business.pk }}{% endif %}"
+       {% if active_page == "departments" %}aria-current="page"{% endif %}
+       class="{% if active_page == 'departments' %}bg-black/5 font-semibold app-text dark:bg-white/10{% else %}app-text-secondary hover:bg-black/5 hover:dark:bg-white/5{% endif %} rounded-lg px-3 py-2 text-sm transition-colors">
+        Departments
+    </a>
+    <a href="{% url 'counters:counter_list' %}{% if business %}?business={{ business.pk }}{% endif %}"
+       {% if active_page == "counters" %}aria-current="page"{% endif %}
+       class="{% if active_page == 'counters' %}bg-black/5 font-semibold app-text dark:bg-white/10{% else %}app-text-secondary hover:bg-black/5 hover:dark:bg-white/5{% endif %} rounded-lg px-3 py-2 text-sm transition-colors">
+        Counter Management
+    </a>
+    <a href="{% url 'core:business_profile' %}{% if business %}?business={{ business.pk }}{% endif %}"
+       {% if active_page == "business_profile" %}aria-current="page"{% endif %}
+       class="{% if active_page == 'business_profile' %}bg-black/5 font-semibold app-text dark:bg-white/10{% else %}app-text-secondary hover:bg-black/5 hover:dark:bg-white/5{% endif %} rounded-lg px-3 py-2 text-sm transition-colors">
+        Business Profile
+    </a>
+
+    <a href="{% url 'staff:attendance_management' %}{% if business %}?business={{ business.pk }}{% endif %}"
+       {% if active_page == "attendance" %}aria-current="page"{% endif %}
+       class="{% if active_page == 'attendance' %}bg-black/5 font-semibold app-text dark:bg-white/10{% else %}app-text-secondary hover:bg-black/5 hover:dark:bg-white/5{% endif %} rounded-lg px-3 py-2 text-sm transition-colors">
+        Attendance Management
+    </a>
+
+    <a href="{% url 'hr:leave_management' %}{% if business %}?business={{ business.pk }}{% endif %}"
+       {% if active_page == "leave" %}aria-current="page"{% endif %}
+       class="{% if active_page == 'leave' %}bg-black/5 font-semibold app-text dark:bg-white/10{% else %}app-text-secondary hover:bg-black/5 hover:dark:bg-white/5{% endif %} rounded-lg px-3 py-2 text-sm transition-colors">
+        Leave Management
+    </a>
+
+    <a href="{% url 'hr:salary_management' %}{% if business %}?business={{ business.pk }}{% endif %}"
+       {% if active_page == "salary" %}aria-current="page"{% endif %}
+       class="{% if active_page == 'salary' %}bg-black/5 font-semibold app-text dark:bg-white/10{% else %}app-text-secondary hover:bg-black/5 hover:dark:bg-white/5{% endif %} rounded-lg px-3 py-2 text-sm transition-colors">
+        Salary Structures
+    </a>
+
+    <a href="{% url 'hr:working_days_settings' %}{% if business %}?business={{ business.pk }}{% endif %}"
+       {% if active_page == "working_days" %}aria-current="page"{% endif %}
+       class="{% if active_page == 'working_days' %}bg-black/5 font-semibold app-text dark:bg-white/10{% else %}app-text-secondary hover:bg-black/5 hover:dark:bg-white/5{% endif %} rounded-lg px-3 py-2 text-sm transition-colors">
+        Working Days
+    </a>
+
+    <a href="{% url 'hr:payroll_management' %}{% if business %}?business={{ business.pk }}{% endif %}"
+       {% if active_page == "payroll" %}aria-current="page"{% endif %}
+       class="{% if active_page == 'payroll' %}bg-black/5 font-semibold app-text dark:bg-white/10{% else %}app-text-secondary hover:bg-black/5 hover:dark:bg-white/5{% endif %} rounded-lg px-3 py-2 text-sm transition-colors">
+        Payroll
+    </a>
+
+</nav>

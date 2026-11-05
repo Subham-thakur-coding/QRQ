@@ -1,0 +1,172 @@
+﻿
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Create Account | QRQ{% endblock %}
+
+{% block content %}
+<div class="flex min-h-[75vh] items-center justify-center px-4 py-10 sm:py-14">
+
+    <div class="w-full max-w-lg">
+
+        <!-- QRQ Brand -->
+        <div class="mb-7 text-center">
+
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-600 shadow-sm">
+                <img
+                    src="{% static 'images/qrq-mark.svg' %}"
+                    alt="QRQ"
+                    class="h-8 w-8 object-contain"
+                >
+            </div>
+
+            <h1 class="mt-5 text-2xl font-bold tracking-tight app-text">
+                Create your account
+            </h1>
+
+            <p class="mt-2 text-sm app-text-secondary">
+                Register to access clinic services and manage your queue tokens.
+            </p>
+
+        </div>
+
+        <!-- Registration Card -->
+        <section class="app-surface rounded-2xl border app-border p-5 shadow-sm sm:p-7">
+
+            <div class="mb-6">
+                <h2 class="text-lg font-semibold app-text">
+                    Customer registration
+                </h2>
+
+                <p class="mt-1 text-sm app-text-secondary">
+                    Fill in your details to get started.
+                </p>
+            </div>
+
+            <form method="post" class="space-y-5">
+                {% csrf_token %}
+
+                <!-- General Form Errors -->
+                {% if form.non_field_errors %}
+                    <div
+                        class="rounded-xl border border-red-500/30 bg-red-500/5 p-4"
+                        role="alert"
+                    >
+                        {% for error in form.non_field_errors %}
+                            <p class="text-sm text-red-600 dark:text-red-400">
+                                {{ error }}
+                            </p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <!-- Registration Fields -->
+                {% for field in form %}
+                    <div>
+
+                        <label
+                            for="{{ field.id_for_label }}"
+                            class="mb-2 block text-sm font-medium app-text"
+                        >
+                            {{ field.label }}
+                        </label>
+
+                        <div class="
+                            [&_input:not([type=checkbox]):not([type=radio])]:block
+                            [&_input:not([type=checkbox]):not([type=radio])]:w-full
+                            [&_input:not([type=checkbox]):not([type=radio])]:rounded-lg
+                            [&_input:not([type=checkbox]):not([type=radio])]:border
+                            [&_input:not([type=checkbox]):not([type=radio])]:border-[var(--border)]
+                            [&_input:not([type=checkbox]):not([type=radio])]:bg-[var(--surface)]
+                            [&_input:not([type=checkbox]):not([type=radio])]:px-3
+                            [&_input:not([type=checkbox]):not([type=radio])]:py-2.5
+                            [&_input:not([type=checkbox]):not([type=radio])]:text-sm
+                            [&_input:not([type=checkbox]):not([type=radio])]:text-[var(--text-primary)]
+                            [&_input:not([type=checkbox]):not([type=radio])]:placeholder:text-[var(--text-secondary)]
+                            [&_input:not([type=checkbox]):not([type=radio])]:focus:border-indigo-500
+                            [&_input:not([type=checkbox]):not([type=radio])]:focus:outline-none
+                            [&_input:not([type=checkbox]):not([type=radio])]:focus:ring-2
+                            [&_input:not([type=checkbox]):not([type=radio])]:focus:ring-indigo-500/20
+
+                            [&_select]:block
+                            [&_select]:w-full
+                            [&_select]:rounded-lg
+                            [&_select]:border
+                            [&_select]:border-[var(--border)]
+                            [&_select]:bg-[var(--surface)]
+                            [&_select]:px-3
+                            [&_select]:py-2.5
+                            [&_select]:text-sm
+                            [&_select]:text-[var(--text-primary)]
+
+                            [&_textarea]:block
+                            [&_textarea]:w-full
+                            [&_textarea]:rounded-lg
+                            [&_textarea]:border
+                            [&_textarea]:border-[var(--border)]
+                            [&_textarea]:bg-[var(--surface)]
+                            [&_textarea]:px-3
+                            [&_textarea]:py-2.5
+                            [&_textarea]:text-sm
+                            [&_textarea]:text-[var(--text-primary)]
+
+                            [&_input[type=checkbox]]:mr-2
+                            [&_input[type=checkbox]]:accent-indigo-600
+                            [&_input[type=radio]]:mr-2
+                            [&_input[type=radio]]:accent-indigo-600
+                        ">
+                            {{ field }}
+                        </div>
+
+                        {% if field.help_text %}
+                            <div class="mt-1.5 text-xs app-text-secondary">
+                                {{ field.help_text|safe }}
+                            </div>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <p
+                                class="mt-1.5 text-sm text-red-600 dark:text-red-400"
+                                role="alert"
+                            >
+                                {{ error }}
+                            </p>
+                        {% endfor %}
+
+                    </div>
+                {% endfor %}
+
+                <!-- Submit -->
+                <button
+                    type="submit"
+                    class="btn-primary w-full justify-center"
+                >
+                    Create account
+                </button>
+
+            </form>
+
+            <!-- Login Link -->
+            <div class="mt-6 border-t app-border pt-5 text-center">
+                <p class="text-sm app-text-secondary">
+                    Already registered?
+
+                    <a
+                        href="{% url 'accounts:login' %}"
+                        class="font-medium app-link"
+                    >
+                        Sign in
+                    </a>
+                </p>
+            </div>
+
+        </section>
+
+        <p class="mt-5 text-center text-xs app-text-secondary">
+            Your account is created with customer access.
+        </p>
+
+    </div>
+
+</div>
+{% endblock %}

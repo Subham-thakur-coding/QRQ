@@ -1,0 +1,735 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f8fafc" id="theme-color-meta">
+    <meta name="color-scheme" content="light dark">
+
+    <title>{% block title %}QRQ{% endblock %}</title>
+
+    <!-- Apply the saved or system theme before rendering -->
+    <script>
+        (function () {
+            try {
+                const savedTheme = localStorage.getItem("netvibe-theme");
+                const systemDark = window.matchMedia(
+                    "(prefers-color-scheme: dark)"
+                ).matches;
+
+                const useDark = savedTheme
+                    ? savedTheme === "dark"
+                    : systemDark;
+
+                document.documentElement.classList.toggle("dark", useDark);
+            } catch (error) {
+                document.documentElement.classList.remove("dark");
+            }
+        })();
+    </script>
+
+    <link rel="stylesheet" href="{% static 'dist/output.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body class="flex min-h-screen flex-col">
+
+{% if user.is_authenticated %}
+
+    {% url 'core:dashboard' as dashboard_url %}
+
+    {% if user.role == "CUSTOMER" %}
+        {% url 'customers:profile' as profile_url %}
+        {% url 'visits:history' as visits_url %}
+        {% url 'documents:customer_documents' as documents_url %}
+        {% url 'billing:customer_invoices' as invoices_url %}
+        {% url 'escalations:customer_list' as escalations_url %}
+        {% url 'escalations:create' as raise_issue_url %}
+
+    {% elif user.role == "STAFF" %}
+        {% url 'queues:staff_queue' as queue_url %}
+        {% url 'billing:staff_payments' as payments_url %}
+        {% url 'escalations:staff_list' as escalations_url %}
+
+    {% elif user.role == "ADMIN" or user.role == "OWNER" %}
+        {% url 'analytics:dashboard' as analytics_url %}
+        {% url 'escalations:management_list' as escalations_url %}
+        {% url 'hr:employee_list' as hr_url %}
+    {% endif %}
+
+    <!-- Authenticated application layout -->
+    <div class="mx-auto flex w-full max-w-screen-2xl flex-1">
+
+        <!-- Wide-screen sidebar -->
+        <aside class="hidden w-64 shrink-0 flex-col border-r app-border px-4 py-6 lg:flex">
+
+            <!-- QRQ brand -->
+            <a href="{{ dashboard_url }}"
+               class="mb-8 flex items-center gap-3 rounded-xl px-2 py-1"
+               aria-label="QRQ dashboard">
+
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-600 shadow-sm">
+                    <img src="{% static 'images/qrq-mark.svg' %}"
+                         alt=""
+                         class="h-7 w-7"
+                         aria-hidden="true">
+                </span>
+
+                <span class="min-w-0">
+                    <span class="block text-lg font-bold tracking-tight app-text">
+                        QRQ
+                    </span>
+                    <span class="block text-xs app-text-secondary">
+                        Queue Management
+                    </span>
+                </span>
+            </a>
+
+            <!-- Workspace navigation -->
+            <p class="mb-3 px-3 text-xs font-semibold uppercase tracking-wider app-text-secondary">
+                {% if user.role == "OWNER" %}
+                    Owner Workspace
+                {% elif user.role == "ADMIN" %}
+                    Admin Workspace
+                {% elif user.role == "HR" %}
+                    HR Workspace
+                {% elif user.role == "STAFF" %}
+                    Staff Workspace
+                {% else %}
+                    Customer Portal
+                {% endif %}
+            </p>
+
+            <nav class="flex-1 space-y-1" aria-label="Main navigation">
+
+                <a href="{{ dashboard_url }}"
+                   {% if request.path == dashboard_url %}aria-current="page"{% endif %}
+                   class="flex items-center rounded-lg border-l-2 px-3 py-2.5 text-sm font-medium transition-colors
+                   {% if request.path == dashboard_url %}border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}border-transparent app-text-secondary hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-300{% endif %}">
+                    Dashboard
+                </a>
+
+                {% if user.role == "CUSTOMER" %}
+
+                    <a href="{{ profile_url }}"
+                       {% if request.path == profile_url %}aria-current="page"{% endif %}
+                       class="flex items-center rounded-lg border-l-2 px-3 py-2.5 text-sm transition-colors {% if request.path == profile_url %}border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}border-transparent app-text-secondary hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-300{% endif %}">
+                        My Profile
+                    </a>
+
+                    <a href="{{ visits_url }}"
+                       {% if request.path == visits_url %}aria-current="page"{% endif %}
+                       class="flex items-center rounded-lg border-l-2 px-3 py-2.5 text-sm transition-colors {% if request.path == visits_url %}border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}border-transparent app-text-secondary hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-300{% endif %}">
+                        My Visits
+                    </a>
+
+                    <a href="{{ documents_url }}"
+                       {% if request.path == documents_url %}aria-current="page"{% endif %}
+                       class="flex items-center rounded-lg border-l-2 px-3 py-2.5 text-sm transition-colors {% if request.path == documents_url %}border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}border-transparent app-text-secondary hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-300{% endif %}">
+                        My Documents
+                    </a>
+
+                    <a href="{{ invoices_url }}"
+                       {% if request.path == invoices_url %}aria-current="page"{% endif %}
+                       class="flex items-center rounded-lg border-l-2 px-3 py-2.5 text-sm transition-colors {% if request.path == invoices_url %}border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}border-transparent app-text-secondary hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-300{% endif %}">
+                        My Invoices
+                    </a>
+
+                    <a href="{{ escalations_url }}"
+                       {% if request.path == escalations_url %}aria-current="page"{% endif %}
+                       class="flex items-center rounded-lg border-l-2 px-3 py-2.5 text-sm transition-colors {% if request.path == escalations_url %}border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}border-transparent app-text-secondary hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-300{% endif %}">
+                        My Escalations
+                    </a>
+
+                    <a href="{{ raise_issue_url }}"
+                       {% if request.path == raise_issue_url %}aria-current="page"{% endif %}
+                       class="flex items-center rounded-lg border-l-2 px-3 py-2.5 text-sm transition-colors {% if request.path == raise_issue_url %}border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}border-transparent app-text-secondary hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-300{% endif %}">
+                        Raise an Issue
+                    </a>
+
+                {% elif user.role == "STAFF" %}
+
+                    <a href="{{ queue_url }}"
+                       {% if request.path == queue_url %}aria-current="page"{% endif %}
+                       class="flex items-center rounded-lg border-l-2 px-3 py-2.5 text-sm transition-colors {% if request.path == queue_url %}border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}border-transparent app-text-secondary hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-300{% endif %}">
+                        Queue Management
+                    </a>
+
+                    <a href="{{ payments_url }}"
+                       {% if request.path == payments_url %}aria-current="page"{% endif %}
+                       class="flex items-center rounded-lg border-l-2 px-3 py-2.5 text-sm transition-colors {% if request.path == payments_url %}border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}border-transparent app-text-secondary hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-300{% endif %}">
+                        Payment Verification
+                    </a>
+
+                    <a href="{{ escalations_url }}"
+                       {% if request.path == escalations_url %}aria-current="page"{% endif %}
+                       class="flex items-center rounded-lg border-l-2 px-3 py-2.5 text-sm transition-colors {% if request.path == escalations_url %}border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}border-transparent app-text-secondary hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-300{% endif %}">
+                        Escalations
+                    </a>
+
+                {% elif user.role == "ADMIN" or user.role == "OWNER" %}
+
+                    <a href="{{ analytics_url }}"
+                       {% if request.path == analytics_url %}aria-current="page"{% endif %}
+                       class="flex items-center rounded-lg border-l-2 px-3 py-2.5 text-sm transition-colors {% if request.path == analytics_url %}border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}border-transparent app-text-secondary hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-300{% endif %}">
+                        Analytics
+                    </a>
+
+                    <a href="{{ escalations_url }}"
+                       {% if request.path == escalations_url %}aria-current="page"{% endif %}
+                       class="flex items-center rounded-lg border-l-2 px-3 py-2.5 text-sm transition-colors {% if request.path == escalations_url %}border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}border-transparent app-text-secondary hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-300{% endif %}">
+                        Escalations
+                    </a>
+
+                    <a href="{{ hr_url }}"
+                       {% if request.path == hr_url %}aria-current="page"{% endif %}
+                       class="flex items-center rounded-lg border-l-2 px-3 py-2.5 text-sm transition-colors {% if request.path == hr_url %}border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}border-transparent app-text-secondary hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-300{% endif %}">
+                        HR Management
+                    </a>
+
+                {% endif %}
+
+            </nav>
+
+            <!-- Account information -->
+            <div class="mt-6 border-t app-border pt-4">
+
+                <div class="rounded-xl app-muted px-3 py-3">
+                    <p class="truncate text-sm font-semibold app-text">
+                        {{ user.username }}
+                    </p>
+                    <p class="mt-1 text-xs app-text-secondary">
+                        {{ user.get_role_display|default:user.role }}
+                    </p>
+                </div>
+
+                <form method="post"
+                      action="{% url 'accounts:logout' %}"
+                      class="mt-3">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium app-text-secondary transition-colors hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400">
+                        Sign out
+                    </button>
+                </form>
+
+            </div>
+        </aside>
+
+        <!-- Main application column -->
+        <div class="flex min-h-screen min-w-0 flex-1 flex-col">
+
+            <!-- Application header -->
+            <header class="sticky top-0 z-40 border-b app-border app-surface">
+                <div class="flex min-h-16 items-center justify-between gap-3 px-4 sm:px-6">
+
+                    <!-- Compact brand for tablet and mobile -->
+                    <a href="{{ dashboard_url }}"
+                       class="flex min-w-0 items-center gap-2.5 lg:hidden"
+                       aria-label="QRQ dashboard">
+
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600">
+                            <img src="{% static 'images/qrq-mark.svg' %}"
+                                 alt=""
+                                 class="h-6 w-6"
+                                 aria-hidden="true">
+                        </span>
+
+                        <span class="truncate text-base font-bold tracking-tight app-text">
+                            QRQ
+                        </span>
+                    </a>
+
+                    <!-- Workspace identity -->
+                    <div class="hidden min-w-0 md:block lg:ml-1">
+                        <p class="text-sm font-semibold app-text">
+                            {% if user.role == "OWNER" %}
+                                Owner Workspace
+                            {% elif user.role == "ADMIN" %}
+                                Admin Workspace
+                            {% elif user.role == "HR" %}
+                                HR Workspace
+                            {% elif user.role == "STAFF" %}
+                                Staff Workspace
+                            {% else %}
+                                Customer Portal
+                            {% endif %}
+                        </p>
+                        <p class="text-xs app-text-secondary">
+                            QRQ
+                        </p>
+                    </div>
+
+                    <!-- Header actions -->
+                    <div class="ml-auto flex shrink-0 items-center gap-2">
+
+                        <button type="button"
+                                id="theme-toggle"
+                                class="flex h-10 w-10 items-center justify-center rounded-lg border app-border app-text-secondary transition-colors hover:bg-indigo-500/10"
+                                aria-label="Switch to dark mode"
+                                title="Switch theme"
+                                aria-pressed="false">
+
+                            <svg id="theme-sun"
+                                 class="hidden h-5 w-5"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="2"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round"
+                                 aria-hidden="true">
+                                <circle cx="12" cy="12" r="4"/>
+                                <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42 1.42"/>
+                            </svg>
+
+                            <svg id="theme-moon"
+                                 class="h-5 w-5"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="2"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round"
+                                 aria-hidden="true">
+                                <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>
+                            </svg>
+                        </button>
+
+                        <!-- Tablet and mobile navigation toggle -->
+                        <button type="button"
+                                id="mobile-menu-button"
+                                class="flex h-10 w-10 items-center justify-center rounded-lg border app-border app-text-secondary transition-colors hover:bg-indigo-500/10 lg:hidden"
+                                aria-label="Open navigation menu"
+                                aria-expanded="false"
+                                aria-controls="mobile-navigation">
+
+                            <svg id="menu-open-icon"
+                                 class="h-5 w-5"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="2"
+                                 stroke-linecap="round"
+                                 aria-hidden="true">
+                                <path d="M4 6h16M4 12h16M4 18h16"/>
+                            </svg>
+
+                            <svg id="menu-close-icon"
+                                 class="hidden h-5 w-5"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="2"
+                                 stroke-linecap="round"
+                                 aria-hidden="true">
+                                <path d="m18 6-12 12M6 6l12 12"/>
+                            </svg>
+                        </button>
+
+                    </div>
+                </div>
+            </header>
+
+            <!-- Tablet and mobile navigation -->
+            <div id="mobile-navigation"
+                 class="hidden border-b app-border app-surface px-4 py-4 lg:hidden">
+
+                <p class="mb-3 px-3 text-xs font-semibold uppercase tracking-wider app-text-secondary">
+                    {% if user.role == "OWNER" %}
+                        Owner Workspace
+                    {% elif user.role == "ADMIN" %}
+                        Admin Workspace
+                    {% elif user.role == "HR" %}
+                        HR Workspace
+                    {% elif user.role == "STAFF" %}
+                        Staff Workspace
+                    {% else %}
+                        Customer Portal
+                    {% endif %}
+                </p>
+
+                <nav class="space-y-1" aria-label="Mobile navigation">
+
+                    <a href="{{ dashboard_url }}"
+                       {% if request.path == dashboard_url %}aria-current="page"{% endif %}
+                       class="block rounded-lg px-3 py-2.5 text-sm font-medium {% if request.path == dashboard_url %}bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}app-text-secondary hover:bg-indigo-500/10{% endif %}">
+                        Dashboard
+                    </a>
+
+                    {% if user.role == "CUSTOMER" %}
+
+                        <a href="{{ profile_url }}" {% if request.path == profile_url %}aria-current="page"{% endif %}
+                           class="block rounded-lg px-3 py-2.5 text-sm {% if request.path == profile_url %}bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}app-text-secondary hover:bg-indigo-500/10{% endif %}">
+                            My Profile
+                        </a>
+
+                        <a href="{{ visits_url }}" {% if request.path == visits_url %}aria-current="page"{% endif %}
+                           class="block rounded-lg px-3 py-2.5 text-sm {% if request.path == visits_url %}bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}app-text-secondary hover:bg-indigo-500/10{% endif %}">
+                            My Visits
+                        </a>
+
+                        <a href="{{ documents_url }}" {% if request.path == documents_url %}aria-current="page"{% endif %}
+                           class="block rounded-lg px-3 py-2.5 text-sm {% if request.path == documents_url %}bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}app-text-secondary hover:bg-indigo-500/10{% endif %}">
+                            My Documents
+                        </a>
+
+                        <a href="{{ invoices_url }}" {% if request.path == invoices_url %}aria-current="page"{% endif %}
+                           class="block rounded-lg px-3 py-2.5 text-sm {% if request.path == invoices_url %}bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}app-text-secondary hover:bg-indigo-500/10{% endif %}">
+                            My Invoices
+                        </a>
+
+                        <a href="{{ escalations_url }}" {% if request.path == escalations_url %}aria-current="page"{% endif %}
+                           class="block rounded-lg px-3 py-2.5 text-sm {% if request.path == escalations_url %}bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}app-text-secondary hover:bg-indigo-500/10{% endif %}">
+                            My Escalations
+                        </a>
+
+                        <a href="{{ raise_issue_url }}" {% if request.path == raise_issue_url %}aria-current="page"{% endif %}
+                           class="block rounded-lg px-3 py-2.5 text-sm {% if request.path == raise_issue_url %}bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}app-text-secondary hover:bg-indigo-500/10{% endif %}">
+                            Raise an Issue
+                        </a>
+
+                    {% elif user.role == "STAFF" %}
+
+                        <a href="{{ queue_url }}" {% if request.path == queue_url %}aria-current="page"{% endif %}
+                           class="block rounded-lg px-3 py-2.5 text-sm {% if request.path == queue_url %}bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}app-text-secondary hover:bg-indigo-500/10{% endif %}">
+                            Queue Management
+                        </a>
+
+                        <a href="{{ payments_url }}" {% if request.path == payments_url %}aria-current="page"{% endif %}
+                           class="block rounded-lg px-3 py-2.5 text-sm {% if request.path == payments_url %}bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}app-text-secondary hover:bg-indigo-500/10{% endif %}">
+                            Payment Verification
+                        </a>
+
+                        <a href="{{ escalations_url }}" {% if request.path == escalations_url %}aria-current="page"{% endif %}
+                           class="block rounded-lg px-3 py-2.5 text-sm {% if request.path == escalations_url %}bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}app-text-secondary hover:bg-indigo-500/10{% endif %}">
+                            Escalations
+                        </a>
+
+                    {% elif user.role == "ADMIN" or user.role == "OWNER" %}
+
+                        <a href="{{ analytics_url }}" {% if request.path == analytics_url %}aria-current="page"{% endif %}
+                           class="block rounded-lg px-3 py-2.5 text-sm {% if request.path == analytics_url %}bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}app-text-secondary hover:bg-indigo-500/10{% endif %}">
+                            Analytics
+                        </a>
+
+                        <a href="{{ escalations_url }}" {% if request.path == escalations_url %}aria-current="page"{% endif %}
+                           class="block rounded-lg px-3 py-2.5 text-sm {% if request.path == escalations_url %}bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}app-text-secondary hover:bg-indigo-500/10{% endif %}">
+                            Escalations
+                        </a>
+
+                        <a href="{{ hr_url }}" {% if request.path == hr_url %}aria-current="page"{% endif %}
+                           class="block rounded-lg px-3 py-2.5 text-sm {% if request.path == hr_url %}bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}app-text-secondary hover:bg-indigo-500/10{% endif %}">
+                            HR Management
+                        </a>
+
+                    {% endif %}
+
+                </nav>
+
+                <div class="mt-4 border-t app-border pt-4">
+                    <div class="px-3">
+                        <p class="truncate text-sm font-semibold app-text">
+                            {{ user.username }}
+                        </p>
+                        <p class="mt-1 text-xs app-text-secondary">
+                            {{ user.get_role_display|default:user.role }}
+                        </p>
+                    </div>
+
+                    <form method="post"
+                          action="{% url 'accounts:logout' %}"
+                          class="mt-3">
+                        {% csrf_token %}
+                        <button type="submit"
+                                class="w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-600 transition-colors hover:bg-red-500/10 dark:text-red-400">
+                            Sign out
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+
+            <!-- Authenticated messages -->
+            {% if messages %}
+                <div class="mx-auto w-full max-w-7xl space-y-3 px-4 pt-4 sm:px-6">
+                    {% for message in messages %}
+                        <div class="app-surface p-4 text-sm app-text" role="status">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+{% else %}
+
+    <!-- Public / authentication header -->
+    <header class="border-b app-border app-surface">
+        <div class="mx-auto flex min-h-16 max-w-screen-2xl items-center justify-between gap-3 px-4 sm:px-6">
+
+            <a href="{% url 'accounts:login' %}"
+               class="flex min-w-0 items-center gap-2.5"
+               aria-label="QRQ home">
+
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600">
+                    <img src="{% static 'images/qrq-mark.svg' %}"
+                         alt=""
+                         class="h-6 w-6"
+                         aria-hidden="true">
+                </span>
+
+                <span class="min-w-0">
+                    <span class="block text-lg font-bold tracking-tight app-text">
+                        QRQ
+                    </span>
+                    <span class="hidden text-xs app-text-secondary sm:block">
+                        Queue Management
+                    </span>
+                </span>
+            </a>
+
+            <div class="ml-auto flex min-w-0 items-center gap-2 sm:gap-4">
+
+                <nav class="flex items-center gap-3 sm:gap-5"
+                     aria-label="Public navigation">
+
+                    <a href="{% url 'accounts:login' %}"
+                       class="text-sm font-medium app-text-secondary transition-colors hover:text-indigo-600 dark:hover:text-indigo-300">
+                        Login
+                    </a>
+
+                    <a href="{% url 'accounts:register' %}"
+                       class="text-sm font-medium app-text-secondary transition-colors hover:text-indigo-600 dark:hover:text-indigo-300">
+                        Register
+                    </a>
+
+                    <a href="{% url 'accounts:password_reset' %}"
+                    class="text-xs font-medium app-link sm:text-sm">
+                        <span class="hidden sm:inline">Forgot Password?</span>
+                        <span class="sm:hidden">Forgot?</span>
+                    </a>
+
+                </nav>
+
+                <button type="button"
+                        id="theme-toggle"
+                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border app-border app-text-secondary transition-colors hover:bg-indigo-500/10"
+                        aria-label="Switch to dark mode"
+                        title="Switch theme"
+                        aria-pressed="false">
+
+                    <svg id="theme-sun"
+                         class="hidden h-5 w-5"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l-1.42-1.42m11.3-11.3 1.42 1.42"/>
+                    </svg>
+
+                    <svg id="theme-moon"
+                         class="h-5 w-5"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>
+                    </svg>
+                </button>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- Public messages -->
+    {% if messages %}
+        <div class="mx-auto w-full max-w-7xl space-y-3 px-4 pt-4 sm:px-6">
+            {% for message in messages %}
+                <div class="app-surface p-4 text-sm app-text" role="status">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+{% endif %}
+
+<!-- Shared page content -->
+<main class="{% if user.is_authenticated %}min-w-0 flex-1{% else %}mx-auto min-w-0 w-full max-w-screen-2xl flex-1{% endif %}">
+    {% block content %}{% endblock %}
+</main>
+
+<!-- Close authenticated layout -->
+{% if user.is_authenticated %}
+        </div>
+    </div>
+{% endif %}
+
+<!-- QRQ footer -->
+<footer class="mt-auto border-t app-border">
+    <div class="mx-auto flex w-full max-w-screen-2xl flex-col items-center justify-between gap-3 px-4 py-5 sm:flex-row sm:px-6">
+
+        <a href="{% if user.is_authenticated %}{{ dashboard_url }}{% else %}{% url 'accounts:login' %}{% endif %}"
+           class="flex items-center gap-2.5"
+           aria-label="QRQ home">
+
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600">
+                <img src="{% static 'images/qrq-mark.svg' %}"
+                     alt=""
+                     class="h-5 w-5"
+                     aria-hidden="true">
+            </span>
+
+            <span class="text-sm font-bold app-text">
+                QRQ
+            </span>
+        </a>
+
+        <p class="text-xs app-text-secondary">
+            Queue Management
+        </p>
+
+        <p class="text-center text-xs app-text-secondary">
+            &copy; {% now "Y" %} QRQ. All rights reserved.
+            <span class="block sm:inline">Developed by NetVibe.</span>
+        </p>
+
+    </div>
+</footer>
+
+<!-- Theme and responsive navigation scripts -->
+<script>
+    (function () {
+        const root = document.documentElement;
+
+        // Theme controls
+        const themeButton = document.getElementById("theme-toggle");
+        const sunIcon = document.getElementById("theme-sun");
+        const moonIcon = document.getElementById("theme-moon");
+        const themeMeta = document.getElementById("theme-color-meta");
+
+        function updateThemeUI() {
+            const isDark = root.classList.contains("dark");
+
+            if (sunIcon) {
+                sunIcon.classList.toggle("hidden", !isDark);
+            }
+
+            if (moonIcon) {
+                moonIcon.classList.toggle("hidden", isDark);
+            }
+
+            if (themeButton) {
+                const label = isDark
+                    ? "Switch to light mode"
+                    : "Switch to dark mode";
+
+                themeButton.setAttribute("aria-pressed", String(isDark));
+                themeButton.setAttribute("aria-label", label);
+                themeButton.setAttribute("title", label);
+            }
+
+            if (themeMeta) {
+                themeMeta.setAttribute(
+                    "content",
+                    isDark ? "#0f172a" : "#f8fafc"
+                );
+            }
+        }
+
+        updateThemeUI();
+
+        if (themeButton) {
+            themeButton.addEventListener("click", function () {
+                const isDark = root.classList.toggle("dark");
+
+                try {
+                    localStorage.setItem(
+                        "netvibe-theme",
+                        isDark ? "dark" : "light"
+                    );
+                } catch (error) {
+                    // The selected theme remains active for this page.
+                }
+
+                updateThemeUI();
+            });
+        }
+
+        // Tablet and mobile navigation
+        const menuButton = document.getElementById("mobile-menu-button");
+        const mobileNavigation = document.getElementById("mobile-navigation");
+        const openIcon = document.getElementById("menu-open-icon");
+        const closeIcon = document.getElementById("menu-close-icon");
+
+        function closeMobileMenu() {
+            if (!menuButton || !mobileNavigation) return;
+
+            mobileNavigation.classList.add("hidden");
+            menuButton.setAttribute("aria-expanded", "false");
+            menuButton.setAttribute("aria-label", "Open navigation menu");
+
+            if (openIcon) openIcon.classList.remove("hidden");
+            if (closeIcon) closeIcon.classList.add("hidden");
+        }
+
+        function openMobileMenu() {
+            if (!menuButton || !mobileNavigation) return;
+
+            mobileNavigation.classList.remove("hidden");
+            menuButton.setAttribute("aria-expanded", "true");
+            menuButton.setAttribute("aria-label", "Close navigation menu");
+
+            if (openIcon) openIcon.classList.add("hidden");
+            if (closeIcon) closeIcon.classList.remove("hidden");
+        }
+
+        if (menuButton && mobileNavigation) {
+            menuButton.addEventListener("click", function () {
+                const isOpen =
+                    menuButton.getAttribute("aria-expanded") === "true";
+
+                if (isOpen) {
+                    closeMobileMenu();
+                } else {
+                    openMobileMenu();
+                }
+            });
+
+            mobileNavigation.querySelectorAll("a").forEach(function (link) {
+                link.addEventListener("click", closeMobileMenu);
+            });
+
+            // Close the menu with Escape.
+            document.addEventListener("keydown", function (event) {
+                if (
+                    event.key === "Escape" &&
+                    menuButton.getAttribute("aria-expanded") === "true"
+                ) {
+                    closeMobileMenu();
+                    menuButton.focus();
+                }
+            });
+
+            // Close the menu when returning to the wide-screen layout.
+            window.addEventListener("resize", function () {
+                if (window.innerWidth >= 1024) {
+                    closeMobileMenu();
+                }
+            });
+        }
+    })();
+</script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

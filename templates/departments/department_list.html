@@ -1,0 +1,360 @@
+
+{% extends "base.html" %}
+
+{% block title %}Department Management | QRQ{% endblock %}
+
+{% block content %}
+
+<div class="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- PAGE HEADER -->
+    <section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                Operations Management
+            </p>
+            <h1 class="mt-1 text-2xl font-semibold app-text sm:text-3xl">
+                Department Management
+            </h1>
+            <p class="mt-1 text-sm app-text-secondary">
+                Manage business departments and their services.
+            </p>
+        </div>
+
+        {% if can_manage and business %}
+        <a href="{% url 'departments:department_create' %}?business={{ business.pk }}"
+           class="btn-primary inline-flex items-center justify-center gap-2 self-start sm:self-auto">
+            <i class="bi bi-plus-lg"></i>
+            Add Department
+        </a>
+        {% endif %}
+    </section>
+
+    <!-- BUSINESS SELECTOR -->
+    <section class="app-surface rounded-xl p-4 sm:p-5">
+        <form method="get" class="flex flex-col gap-3 sm:flex-row sm:items-end">
+
+            <div class="min-w-0 flex-1">
+                <label for="business" class="mb-2 block text-sm font-medium app-text">
+                    Select Business
+                </label>
+
+                <select id="business"
+                        name="business"
+                        class="form-control">
+                    {% for membership in businesses %}
+                    <option value="{{ membership.business.pk }}"
+                        {% if business.pk == membership.business.pk %}selected{% endif %}>
+                        {{ membership.business.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit"
+                    class="btn-secondary inline-flex items-center justify-center gap-2">
+                <i class="bi bi-arrow-repeat"></i>
+                View Business
+            </button>
+
+        </form>
+    </section>
+
+    {% if business %}
+
+        <!-- BUSINESS SUMMARY -->
+        <section>
+            <h2 class="text-lg font-semibold app-text">
+                {{ business.name }}
+            </h2>
+            <p class="mt-1 text-sm app-text-secondary">
+                {{ departments|length }} department{{ departments|length|pluralize }}
+            </p>
+        </section>
+
+        {% if departments %}
+
+        <!-- DEPARTMENT LIST -->
+        <section class="space-y-5">
+
+            {% for department in departments %}
+
+            <article class="app-surface overflow-hidden rounded-xl">
+
+                <!-- DEPARTMENT HEADER -->
+                <div class="flex flex-col justify-between gap-4 border-b app-border p-5 sm:p-6 lg:flex-row lg:items-start">
+
+                    <div class="min-w-0 flex-1">
+
+                        <div class="flex flex-wrap items-center gap-2">
+
+                            <h3 class="text-lg font-semibold app-text">
+                                {{ department.name }}
+                            </h3>
+
+                            <span class="rounded-md border app-border px-2.5 py-1 text-xs font-medium app-text-secondary">
+                                {{ department.code }}
+                            </span>
+
+                            {% if department.is_active %}
+                            <span class="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                                Active
+                            </span>
+                            {% else %}
+                            <span class="inline-flex items-center gap-1.5 rounded-md bg-rose-500/10 px-2.5 py-1 text-xs font-medium text-rose-600 dark:text-rose-400">
+                                <span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>
+                                Inactive
+                            </span>
+                            {% endif %}
+
+                        </div>
+
+                        {% if department.description %}
+                        <p class="mt-3 text-sm leading-relaxed app-text-secondary">
+                            {{ department.description }}
+                        </p>
+                        {% endif %}
+
+                    </div>
+
+                    <!-- DEPARTMENT ACTIONS -->
+                    {% if can_manage %}
+                    <div class="flex shrink-0 flex-wrap gap-2">
+
+                        <a href="{% url 'departments:department_edit' department.pk %}?business={{ business.pk }}"
+                           class="btn-secondary inline-flex items-center justify-center gap-2">
+                            <i class="bi bi-pencil"></i>
+                            Edit
+                        </a>
+
+                        <form method="post"
+                              action="{% url 'departments:department_toggle_status' department.pk %}?business={{ business.pk }}">
+                            {% csrf_token %}
+
+                            <input type="hidden"
+                                   name="business_id"
+                                   value="{{ business.pk }}">
+
+                            <button type="submit"
+                                    class="btn-secondary inline-flex items-center justify-center gap-2">
+                                {% if department.is_active %}
+                                <i class="bi bi-pause-circle"></i>
+                                Deactivate
+                                {% else %}
+                                <i class="bi bi-play-circle"></i>
+                                Activate
+                                {% endif %}
+                            </button>
+                        </form>
+
+                    </div>
+                    {% endif %}
+
+                </div>
+
+                <!-- DEPARTMENT SERVICES -->
+                <div class="space-y-4 p-5 sm:p-6">
+
+                    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+
+                        <div>
+                            <h4 class="font-semibold app-text">
+                                Services
+                            </h4>
+                            <p class="mt-1 text-xs app-text-secondary">
+                                {{ department.service_count }} service{{ department.service_count|pluralize }}
+                            </p>
+                        </div>
+
+                        {% if can_manage %}
+                        <a href="{% url 'departments:service_create' department.pk %}?business={{ business.pk }}"
+                           class="btn-secondary inline-flex items-center justify-center gap-2 self-start">
+                            <i class="bi bi-plus-lg"></i>
+                            Add Service
+                        </a>
+                        {% endif %}
+
+                    </div>
+
+                    {% with services=department.services.all %}
+
+                        {% if services %}
+
+                        <div class="table-container">
+                            <table class="w-full min-w-[650px] text-left text-sm">
+
+                                <thead>
+                                    <tr class="border-b app-border app-text-secondary">
+                                        <th class="px-4 py-3 font-semibold">Service</th>
+                                        <th class="px-4 py-3 font-semibold">Duration</th>
+                                        <th class="px-4 py-3 font-semibold">Fee</th>
+                                        <th class="px-4 py-3 font-semibold">Status</th>
+                                        {% if can_manage %}
+                                        <th class="px-4 py-3 text-right font-semibold">Actions</th>
+                                        {% endif %}
+                                    </tr>
+                                </thead>
+
+                                <tbody class="divide-y app-border">
+
+                                    {% for service in services %}
+
+                                    <tr>
+
+                                        <td class="px-4 py-3">
+                                            <p class="font-medium app-text">
+                                                {{ service.name }}
+                                            </p>
+
+                                            {% if service.description %}
+                                            <p class="mt-1 max-w-sm text-xs app-text-secondary">
+                                                {{ service.description }}
+                                            </p>
+                                            {% endif %}
+                                        </td>
+
+                                        <td class="whitespace-nowrap px-4 py-3 app-text-secondary">
+                                            {{ service.estimated_duration }} min
+                                        </td>
+
+                                        <td class="whitespace-nowrap px-4 py-3 font-medium app-text">
+                                            {{ business.currency }} {{ service.fee }}
+                                        </td>
+
+                                        <td class="px-4 py-3">
+                                            {% if service.is_active %}
+                                            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                                                Active
+                                            </span>
+                                            {% else %}
+                                            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">
+                                                <span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>
+                                                Inactive
+                                            </span>
+                                            {% endif %}
+                                        </td>
+
+                                        {% if can_manage %}
+                                        <td class="px-4 py-3">
+                                            <div class="flex justify-end gap-2">
+
+                                                <a href="{% url 'departments:service_edit' department.pk service.pk %}?business={{ business.pk }}"
+                                                   class="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs">
+                                                    <i class="bi bi-pencil"></i>
+                                                    Edit
+                                                </a>
+
+                                                <form method="post"
+                                                      action="{% url 'departments:service_toggle_status' department.pk service.pk %}?business={{ business.pk }}">
+                                                    {% csrf_token %}
+
+                                                    <input type="hidden"
+                                                           name="business_id"
+                                                           value="{{ business.pk }}">
+
+                                                    <button type="submit"
+                                                            class="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs">
+                                                        {% if service.is_active %}
+                                                        <i class="bi bi-pause-circle"></i>
+                                                        Deactivate
+                                                        {% else %}
+                                                        <i class="bi bi-play-circle"></i>
+                                                        Activate
+                                                        {% endif %}
+                                                    </button>
+                                                </form>
+
+                                            </div>
+                                        </td>
+                                        {% endif %}
+
+                                    </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+                        </div>
+
+                        {% else %}
+
+                        <div class="rounded-lg border app-border px-4 py-7 text-center">
+                            <div class="mx-auto flex h-10 w-10 items-center justify-center rounded-lg bg-gray-500/10 app-text-secondary">
+                                <i class="bi bi-list-ul text-lg"></i>
+                            </div>
+                            <p class="mt-3 text-sm font-medium app-text">
+                                No services available
+                            </p>
+                            <p class="mt-1 text-xs app-text-secondary">
+                                No services have been added to this department yet.
+                            </p>
+                        </div>
+
+                        {% endif %}
+
+                    {% endwith %}
+
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        </section>
+
+        {% else %}
+
+        <!-- EMPTY DEPARTMENT STATE -->
+        <section class="app-surface rounded-xl px-5 py-12 text-center sm:py-16">
+
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                <i class="bi bi-diagram-3 text-2xl"></i>
+            </div>
+
+            <h3 class="mt-4 text-lg font-semibold app-text">
+                No departments found
+            </h3>
+
+            <p class="mx-auto mt-2 max-w-md text-sm app-text-secondary">
+                This business does not have any departments yet.
+            </p>
+
+            {% if can_manage %}
+            <a href="{% url 'departments:department_create' %}?business={{ business.pk }}"
+               class="btn-primary mt-5 inline-flex items-center justify-center gap-2">
+                <i class="bi bi-plus-lg"></i>
+                Create First Department
+            </a>
+            {% endif %}
+
+        </section>
+
+        {% endif %}
+
+    {% else %}
+
+        <!-- NO BUSINESS STATE -->
+        <section class="app-surface rounded-xl px-5 py-12 text-center">
+
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500">
+                <i class="bi bi-building-exclamation text-2xl"></i>
+            </div>
+
+            <h3 class="mt-4 font-semibold app-text">
+                No Business Available
+            </h3>
+
+            <p class="mt-2 text-sm app-text-secondary">
+                You do not currently have access to an active business.
+            </p>
+
+        </section>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

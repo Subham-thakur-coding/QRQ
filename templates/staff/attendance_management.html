@@ -1,0 +1,331 @@
+
+{% extends "base.html" %}
+
+{% block title %}Attendance Management | QRQ{% endblock %}
+
+{% block content %}
+
+<div class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- Page Header -->
+    <section class="space-y-3">
+
+        <a href="{% url 'core:dashboard' %}"
+           class="inline-flex items-center gap-2 text-sm font-medium app-text-secondary transition hover:text-indigo-600">
+            <span aria-hidden="true">&larr;</span>
+            Back to Dashboard
+        </a>
+
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+
+            <div class="min-w-0">
+                <p class="text-xs font-semibold uppercase tracking-wider text-indigo-500">
+                    Human Resources
+                </p>
+
+                <h1 class="mt-1 text-2xl font-bold app-text sm:text-3xl">
+                    Attendance Management
+                </h1>
+
+                <p class="mt-1 text-sm app-text-secondary">
+                    {{ business.name }} · Review and correct employee attendance.
+                </p>
+            </div>
+
+            <a href="{% url 'staff:attendance_correction' %}?business={{ business.pk }}"
+               class="btn-primary inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium sm:w-auto">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="17" height="17"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="M12 5v14M5 12h14"/>
+                </svg>
+
+                Add Attendance
+
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- HR Navigation -->
+    {% include "hr/partials/navigation.html" with active_page="attendance" business=business %}
+
+    <!-- Business Selector -->
+    {% if businesses|length > 1 %}
+
+    <section class="app-surface rounded-xl border app-border p-4 sm:p-5">
+
+        <form method="get"
+              class="flex flex-col gap-3 sm:flex-row sm:items-end">
+
+            <div class="w-full min-w-0 sm:max-w-sm">
+
+                <label for="business-selector"
+                       class="mb-2 block text-sm font-medium app-text">
+                    Select Business
+                </label>
+
+                <select id="business-selector"
+                        name="business"
+                        class="form-control w-full">
+
+                    {% for membership in businesses %}
+                    <option value="{{ membership.business.pk }}"
+                        {% if business.pk == membership.business.pk %}selected{% endif %}>
+                        {{ membership.business.name }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <button type="submit"
+                    class="btn-primary w-full rounded-lg px-5 py-2.5 text-sm font-medium sm:w-auto">
+                Apply Filter
+            </button>
+
+        </form>
+
+    </section>
+
+    {% endif %}
+
+    <!-- Date Filter -->
+    <section class="app-surface rounded-xl border app-border p-4 sm:p-5">
+
+        <div class="mb-4">
+            <h2 class="font-semibold app-text">
+                Attendance Date
+            </h2>
+
+            <p class="mt-1 text-sm app-text-secondary">
+                Select a date to review employee attendance records.
+            </p>
+        </div>
+
+        <form method="get"
+              class="flex flex-col gap-3 sm:flex-row sm:items-end">
+
+            <input type="hidden"
+                   name="business"
+                   value="{{ business.pk }}">
+
+            <div class="w-full sm:max-w-xs">
+
+                <label for="attendance-date"
+                       class="mb-2 block text-sm font-medium app-text">
+                    Select Date
+                </label>
+
+                <input type="date"
+                       id="attendance-date"
+                       name="date"
+                       value="{{ selected_date|date:'Y-m-d' }}"
+                       required
+                       class="form-control w-full">
+
+            </div>
+
+            <button type="submit"
+                    class="btn-primary w-full rounded-lg px-5 py-2.5 text-sm font-medium sm:w-auto">
+                Apply Date
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- Attendance Records -->
+    <section class="app-surface overflow-hidden rounded-xl border app-border">
+
+        <div class="flex flex-col gap-2 border-b app-border p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+
+            <div>
+                <h2 class="font-semibold app-text">
+                    Attendance Records
+                </h2>
+
+                <p class="mt-1 text-sm app-text-secondary">
+                    {{ selected_date|date:"d M Y" }}
+                </p>
+            </div>
+
+            <span class="text-xs font-medium app-text-secondary">
+                {{ attendance_records|length }} record{{ attendance_records|length|pluralize }}
+            </span>
+
+        </div>
+
+        {% if attendance_records %}
+
+        <div class="overflow-x-auto">
+
+            <table class="w-full min-w-[850px] text-left text-sm">
+
+                <thead class="app-muted">
+                    <tr>
+
+                        <th scope="col" class="px-4 py-4 font-semibold app-text-secondary sm:px-5">
+                            Employee
+                        </th>
+
+                        <th scope="col" class="px-4 py-4 font-semibold app-text-secondary sm:px-5">
+                            Department
+                        </th>
+
+                        <th scope="col" class="px-4 py-4 font-semibold app-text-secondary sm:px-5">
+                            Check-in
+                        </th>
+
+                        <th scope="col" class="px-4 py-4 font-semibold app-text-secondary sm:px-5">
+                            Check-out
+                        </th>
+
+                        <th scope="col" class="px-4 py-4 font-semibold app-text-secondary sm:px-5">
+                            Status
+                        </th>
+
+                        <th scope="col" class="px-4 py-4 font-semibold app-text-secondary sm:px-5">
+                            Action
+                        </th>
+
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y app-border">
+
+                    {% for record in attendance_records %}
+
+                    <tr class="transition hover:bg-black/[0.02] dark:hover:bg-white/[0.03]">
+
+                        <!-- Employee -->
+                        <td class="px-4 py-4 sm:px-5">
+
+                            <p class="font-semibold app-text">
+                                {{ record.employee.user.get_full_name|default:record.employee.user.username }}
+                            </p>
+
+                            <p class="mt-1 text-xs app-text-secondary">
+                                {{ record.employee.employee_id }}
+                            </p>
+
+                        </td>
+
+                        <!-- Department -->
+                        <td class="px-4 py-4 app-text sm:px-5">
+                            {{ record.employee.department.name }}
+                        </td>
+
+                        <!-- Check-in -->
+                        <td class="whitespace-nowrap px-4 py-4 app-text sm:px-5">
+                            {{ record.check_in|date:"h:i A" }}
+                        </td>
+
+                        <!-- Check-out -->
+                        <td class="whitespace-nowrap px-4 py-4 app-text sm:px-5">
+
+                            {% if record.check_out %}
+                                {{ record.check_out|date:"h:i A" }}
+                            {% else %}
+                                <span class="app-text-secondary">
+                                    Not checked out
+                                </span>
+                            {% endif %}
+
+                        </td>
+
+                        <!-- Status -->
+                        <td class="px-4 py-4 sm:px-5">
+
+                            {% if record.check_out %}
+
+                            <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                                Completed
+                            </span>
+
+                            {% else %}
+
+                            <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-700 dark:text-amber-400">
+                                <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                                In Progress
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <!-- Action -->
+                        <td class="px-4 py-4 sm:px-5">
+
+                            <a href="{% url 'staff:attendance_correction_edit' record.pk %}?business={{ business.pk }}"
+                               class="inline-flex items-center justify-center rounded-lg border app-border px-3 py-2 text-xs font-semibold app-text transition hover:bg-indigo-500/5 hover:text-indigo-600">
+
+                                Edit
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <!-- Empty State -->
+        <div class="px-5 py-12 text-center">
+
+            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="24" height="24"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="17" rx="2"/>
+                    <path d="M16 2v4M8 2v4M3 10h18"/>
+                    <path d="M12 14v4M10 16h4"/>
+                </svg>
+
+            </div>
+
+            <h3 class="mt-4 font-semibold app-text">
+                No Attendance Records Found
+            </h3>
+
+            <p class="mx-auto mt-2 max-w-md text-sm app-text-secondary">
+                No employee attendance has been recorded for
+                {{ selected_date|date:"d M Y" }}.
+                You can add a missing attendance record manually.
+            </p>
+
+            <a href="{% url 'staff:attendance_correction' %}?business={{ business.pk }}"
+               class="btn-primary mt-5 inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium">
+                Add Attendance
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

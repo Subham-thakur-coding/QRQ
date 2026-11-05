@@ -1,0 +1,187 @@
+
+{% extends "base.html" %}
+
+{% block title %}Business Profile | QRQ{% endblock %}
+
+{% block content %}
+
+<div class="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- Page Heading -->
+    <section class="space-y-3">
+        <a href="{% url 'core:dashboard' %}"
+           class="inline-flex items-center gap-2 text-sm font-medium app-text-secondary transition hover:text-indigo-600">
+            <span aria-hidden="true">&larr;</span>
+            Back to Dashboard
+        </a>
+
+        <div>
+            <h1 class="text-2xl font-bold app-text sm:text-3xl">
+                Business Profile
+            </h1>
+
+            <p class="mt-1 text-sm app-text-secondary">
+                View and manage the business information for {{ business.name }}.
+            </p>
+        </div>
+    </section>
+
+    <!-- Business Selector -->
+    {% if businesses|length > 1 %}
+    <section class="app-surface rounded-xl border app-border p-4 sm:p-5">
+
+        <div class="mb-3">
+            <h2 class="font-semibold app-text">
+                Switch Business
+            </h2>
+
+            <p class="mt-1 text-sm app-text-secondary">
+                Select another business associated with your account.
+            </p>
+        </div>
+
+        <form method="get" class="flex flex-col gap-3 sm:flex-row sm:items-end">
+
+            <div class="min-w-0 flex-1">
+                <label for="business-selector"
+                       class="mb-2 block text-sm font-medium app-text">
+                    Select Business
+                </label>
+
+                <select id="business-selector"
+                        name="business"
+                        class="form-control w-full"
+                        aria-label="Select business">
+
+                    {% for membership in businesses %}
+                    <option value="{{ membership.business.pk }}"
+                        {% if membership.business.pk == business.pk %}selected{% endif %}>
+                        {{ membership.business.name }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <button type="submit"
+                    class="btn-primary w-full rounded-lg px-5 py-2.5 text-sm font-medium sm:w-auto">
+                Switch Business
+            </button>
+
+        </form>
+
+    </section>
+    {% endif %}
+
+    <!-- Business Information -->
+    <section class="app-surface overflow-hidden rounded-xl border app-border">
+
+        <!-- Section Header -->
+        <div class="flex flex-col gap-3 border-b app-border p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+
+            <div>
+                <h2 class="text-lg font-semibold app-text">
+                    Business Information
+                </h2>
+
+                <p class="mt-1 text-sm app-text-secondary">
+                    {% if can_manage %}
+                        Update your business contact and payment details.
+                    {% else %}
+                        You have read-only access to this business profile.
+                    {% endif %}
+                </p>
+            </div>
+
+            {% if not can_manage %}
+            <span class="inline-flex w-fit items-center rounded-full border app-border px-3 py-1 text-xs font-medium app-text-secondary">
+                View Only
+            </span>
+            {% endif %}
+
+        </div>
+
+        <!-- Profile Form -->
+        <form method="post"
+              action="{% url 'core:business_profile' %}?business={{ business.pk }}"
+              class="space-y-5 p-4 sm:p-6">
+
+            {% csrf_token %}
+
+            <input type="hidden"
+                   name="business_id"
+                   value="{{ business.pk }}">
+
+            <!-- General Form Errors -->
+            {% if form.non_field_errors %}
+            <div class="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-600"
+                 role="alert">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            <!-- Form Fields -->
+            <div class="space-y-5">
+
+                {% for field in form %}
+                <div class="min-w-0">
+
+                    <label for="{{ field.id_for_label }}"
+                           class="mb-2 block text-sm font-medium app-text">
+                        {{ field.label }}
+
+                        {% if field.field.required %}
+                        <span class="text-red-500">*</span>
+                        {% endif %}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                    <p class="mt-1.5 text-xs leading-5 app-text-secondary">
+                        {{ field.help_text|safe }}
+                    </p>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                    <p class="mt-1.5 text-sm text-red-600"
+                       role="alert">
+                        {{ error }}
+                    </p>
+                    {% endfor %}
+
+                </div>
+                {% endfor %}
+
+            </div>
+
+            <!-- Form Actions -->
+            {% if can_manage %}
+            <div class="flex flex-col-reverse gap-3 border-t app-border pt-5 sm:flex-row sm:justify-end">
+
+                <a href="{% url 'core:dashboard' %}"
+                   class="inline-flex w-full items-center justify-center rounded-lg border app-border px-5 py-2.5 text-sm font-medium app-text transition hover:bg-black/5 dark:hover:bg-white/5 sm:w-auto">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="btn-primary w-full rounded-lg px-5 py-2.5 text-sm font-medium sm:w-auto">
+                    Save Changes
+                </button>
+
+            </div>
+            {% endif %}
+
+        </form>
+
+    </section>
+
+    <!-- Additional Information -->
+    <p class="text-xs leading-5 app-text-secondary">
+        Business ownership, account permissions, working days and account status
+        are managed separately.
+    </p>
+
+</div>
+
+{% endblock %}

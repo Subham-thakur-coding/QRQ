@@ -1,0 +1,764 @@
+
+{% extends "base.html" %}
+
+{% block title %}Complaint Details | QRQ{% endblock %}
+
+{% block content %}
+
+<div class="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- Header -->
+    <section class="space-y-4">
+
+        <a href="{% url 'escalations:staff_list' %}"
+           class="app-link inline-flex items-center gap-2 text-sm font-medium">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="17" height="17"
+                 viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6"/>
+                <path d="M20 12H9"/>
+            </svg>
+
+            Back to complaints
+
+        </a>
+
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+
+            <div class="min-w-0">
+
+                <p class="text-xs font-semibold uppercase tracking-wider text-indigo-500">
+                    Complaint Details
+                </p>
+
+                <h1 class="mt-2 break-words text-2xl font-bold app-text sm:text-3xl">
+                    {{ escalation.subject }}
+                </h1>
+
+                <p class="mt-2 break-all font-mono text-sm app-text-secondary">
+                    Tracking ID: {{ escalation.tracking_id }}
+                </p>
+
+            </div>
+
+            <!-- Status -->
+            <div class="shrink-0">
+
+                {% if escalation.status == "OPEN" %}
+
+                <span class="inline-flex rounded-full bg-blue-500/10 px-4 py-2 text-sm font-semibold text-blue-700 dark:text-blue-400">
+                    {{ escalation.get_status_display }}
+                </span>
+
+                {% elif escalation.status == "IN_REVIEW" %}
+
+                <span class="inline-flex rounded-full bg-amber-500/10 px-4 py-2 text-sm font-semibold text-amber-700 dark:text-amber-400">
+                    {{ escalation.get_status_display }}
+                </span>
+
+                {% elif escalation.status == "RESOLVED" %}
+
+                <span class="inline-flex rounded-full bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+                    {{ escalation.get_status_display }}
+                </span>
+
+                {% else %}
+
+                <span class="inline-flex rounded-full bg-red-500/10 px-4 py-2 text-sm font-semibold text-red-700 dark:text-red-400">
+                    {{ escalation.get_status_display }}
+                </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Complaint and Customer Information -->
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+
+        <!-- Complaint Information -->
+        <section class="app-surface rounded-xl border app-border p-5">
+
+            <h2 class="mb-5 font-semibold app-text">
+                Complaint Information
+            </h2>
+
+            <div class="space-y-4 text-sm">
+
+                <div>
+                    <p class="text-xs font-medium app-text-secondary">
+                        Business
+                    </p>
+                    <p class="mt-1 font-medium app-text">
+                        {{ escalation.business.name }}
+                    </p>
+                </div>
+
+                <div>
+                    <p class="text-xs font-medium app-text-secondary">
+                        Category
+                    </p>
+                    <p class="mt-1 font-medium app-text">
+                        {{ escalation.get_category_display }}
+                    </p>
+                </div>
+
+                <div>
+                    <p class="text-xs font-medium app-text-secondary">
+                        Priority
+                    </p>
+                    <p class="mt-1 font-medium app-text">
+                        {{ escalation.get_priority_display }}
+                    </p>
+                </div>
+
+                <div>
+                    <p class="text-xs font-medium app-text-secondary">
+                        Submitted
+                    </p>
+                    <p class="mt-1 font-medium app-text">
+                        {{ escalation.created_at|date:"d M Y, h:i A" }}
+                    </p>
+                </div>
+
+                {% if escalation.visit %}
+                <div>
+                    <p class="text-xs font-medium app-text-secondary">
+                        Related Service
+                    </p>
+                    <p class="mt-1 font-medium app-text">
+                        {{ escalation.visit.service.name }}
+                    </p>
+                </div>
+                {% endif %}
+
+            </div>
+
+        </section>
+
+        <!-- Customer Information -->
+        <section class="app-surface rounded-xl border app-border p-5">
+
+            <h2 class="mb-5 font-semibold app-text">
+                Customer Information
+            </h2>
+
+            <div class="space-y-4 text-sm">
+
+                <div>
+                    <p class="text-xs font-medium app-text-secondary">
+                        Customer
+                    </p>
+                    <p class="mt-1 font-medium app-text">
+                        {% if escalation.customer.user.get_full_name %}
+                            {{ escalation.customer.user.get_full_name }}
+                        {% else %}
+                            {{ escalation.customer.user.username }}
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div>
+                    <p class="text-xs font-medium app-text-secondary">
+                        Username
+                    </p>
+                    <p class="mt-1 font-medium app-text">
+                        {{ escalation.customer.user.username }}
+                    </p>
+                </div>
+
+                <div>
+                    <p class="text-xs font-medium app-text-secondary">
+                        Assigned Staff
+                    </p>
+                    <p class="mt-1 font-medium app-text">
+                        {% if escalation.assigned_to %}
+                            {{ escalation.assigned_to.username }}
+                        {% else %}
+                            Not assigned
+                        {% endif %}
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- Customer Complaint -->
+    <section class="app-surface rounded-xl border app-border p-5">
+
+        <div class="mb-3 flex items-center gap-2">
+
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg app-muted app-text-secondary">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="17" height="17"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/>
+                </svg>
+
+            </span>
+
+            <h2 class="font-semibold app-text">
+                Customer Complaint
+            </h2>
+
+        </div>
+
+        <p class="whitespace-pre-line break-words text-sm leading-7 app-text-secondary">{{ escalation.description }}</p>
+
+    </section>
+
+    <!-- Claim Complaint -->
+    {% if not escalation.assigned_to %}
+
+    <section class="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5">
+
+        <div class="flex items-start gap-3">
+
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="20" height="20"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M5 21a7 7 0 0 1 14 0"/>
+                    <path d="m16 11 2 2 4-4"/>
+                </svg>
+
+            </span>
+
+            <div class="min-w-0">
+
+                <h2 class="font-semibold app-text">
+                    Complaint is Unassigned
+                </h2>
+
+                <p class="mt-1 text-sm leading-6 app-text-secondary">
+                    Claim this complaint before reviewing or updating it.
+                </p>
+
+            </div>
+
+        </div>
+
+        <form method="POST"
+              action="{% url 'escalations:claim' escalation.tracking_id %}"
+              class="mt-4">
+
+            {% csrf_token %}
+
+            <button type="submit"
+                    class="btn-primary w-full justify-center sm:w-auto">
+
+                Assign to Me
+
+            </button>
+
+        </form>
+
+    </section>
+
+    {% elif not can_manage %}
+
+    <section class="app-surface rounded-xl border app-border p-5">
+
+        <div class="flex items-start gap-3">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="21" height="21"
+                 viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 class="mt-0.5 shrink-0 app-text-secondary">
+                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+
+            <p class="text-sm leading-6 app-text-secondary">
+
+                This complaint is assigned to
+                <strong class="app-text">{{ escalation.assigned_to.username }}</strong>.
+                Only the assigned staff member can update it.
+
+            </p>
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+    <!-- Staff Management -->
+    {% if can_manage and escalation.assigned_to_id %}
+
+        {% if escalation.status == "OPEN" or escalation.status == "IN_REVIEW" %}
+
+        <section class="app-surface space-y-6 rounded-xl border app-border p-5">
+
+            <div>
+
+                <h2 class="text-lg font-semibold app-text">
+                    Manage Complaint
+                </h2>
+
+                <p class="mt-1 text-sm leading-6 app-text-secondary">
+                    Update priority, add private staff notes and communicate the outcome to the customer.
+                </p>
+
+            </div>
+
+            <!-- Change Priority -->
+            <div class="rounded-xl border app-border app-muted p-4">
+
+                <h3 class="font-semibold app-text">
+                    Change Complaint Priority
+                </h3>
+
+                <p class="mt-1 text-sm app-text-secondary">
+                    Update the urgency level of this complaint.
+                </p>
+
+                <form method="POST"
+                      action="{% url 'escalations:update' escalation.tracking_id %}"
+                      class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
+
+                    {% csrf_token %}
+
+                    <input type="hidden" name="action" value="change_priority">
+
+                    <div class="min-w-0 flex-1">
+
+                        <label for="priority"
+                               class="mb-2 block text-sm font-medium app-text">
+                            Priority Level
+                        </label>
+
+                        <select id="priority"
+                                name="priority"
+                                required
+                                class="form-control">
+
+                            {% for value, label in priorities %}
+                            <option value="{{ value }}"
+                                {% if escalation.priority == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <button type="submit"
+                            class="btn-primary w-full justify-center sm:w-auto">
+                        Update Priority
+                    </button>
+
+                </form>
+
+            </div>
+
+            <!-- Review, Resolve and Reject -->
+            <form method="POST"
+                  action="{% url 'escalations:update' escalation.tracking_id %}"
+                  class="space-y-5">
+
+                {% csrf_token %}
+
+                <!-- Internal Notes -->
+                <div>
+
+                    <label for="internal-notes"
+                           class="mb-2 block text-sm font-semibold app-text">
+                        Internal Staff Notes
+                    </label>
+
+                    <textarea
+                        id="internal-notes"
+                        name="internal_notes"
+                        rows="4"
+                        placeholder="Add private notes for other staff members..."
+                        class="form-control resize-y"
+                    ></textarea>
+
+                    <p class="mt-2 flex items-center gap-1.5 text-xs app-text-secondary">
+
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="14" height="14"
+                             viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+
+                        Private notes are not shown to customers.
+
+                    </p>
+
+                </div>
+
+                <!-- Customer Resolution -->
+                <div>
+
+                    <label for="resolution-message"
+                           class="mb-2 block text-sm font-semibold app-text">
+                        Customer Resolution Message
+                    </label>
+
+                    <textarea
+                        id="resolution-message"
+                        name="resolution_message"
+                        rows="4"
+                        placeholder="Explain the decision or resolution to the customer..."
+                        class="form-control resize-y"
+                    ></textarea>
+
+                    <p class="mt-2 text-xs app-text-secondary">
+                        Required when resolving or rejecting the complaint.
+                    </p>
+
+                </div>
+
+                <!-- Actions -->
+                <div class="flex flex-col gap-3 border-t app-border pt-5 sm:flex-row sm:flex-wrap">
+
+                    {% if escalation.status == "OPEN" %}
+
+                    <button
+                        type="submit"
+                        name="action"
+                        value="review"
+                        class="btn-secondary w-full justify-center sm:w-auto">
+
+                        Move to In Review
+
+                    </button>
+
+                    {% endif %}
+
+                    <button
+                        type="submit"
+                        name="action"
+                        value="resolve"
+                        onclick="return confirm('Are you sure you want to resolve this complaint?');"
+                        class="w-full justify-center rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 sm:w-auto">
+
+                        Resolve Complaint
+
+                    </button>
+
+                    <button
+                        type="submit"
+                        name="action"
+                        value="reject"
+                        onclick="return confirm('Are you sure you want to reject this complaint?');"
+                        class="w-full justify-center rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 sm:w-auto">
+
+                        Reject Complaint
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        {% endif %}
+
+    {% endif %}
+
+    <!-- Audit History -->
+    <section class="app-surface rounded-xl border app-border p-5">
+
+        <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+
+            <div>
+
+                <h2 class="text-lg font-semibold app-text">
+                    Escalation Audit History
+                </h2>
+
+                <p class="mt-1 text-sm leading-6 app-text-secondary">
+                    Track complaint status, priority, staff assignments and internal notes.
+                </p>
+
+            </div>
+
+            <span class="w-fit rounded-full bg-indigo-500/10 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+                {{ audit_logs|length }} Activities
+            </span>
+
+        </div>
+
+        {% if audit_logs %}
+
+        <div class="mt-5 space-y-3">
+
+            {% for log in audit_logs %}
+
+            <article class="rounded-xl border app-border p-4">
+
+                <!-- Activity Header -->
+                <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+
+                    <h3 class="font-semibold app-text">
+                        {{ log.get_action_display }}
+                    </h3>
+
+                    <span class="text-xs app-text-secondary">
+                        {{ log.created_at|date:"d M Y, h:i A" }}
+                    </span>
+
+                </div>
+
+                <!-- Actor -->
+                <p class="mt-2 text-sm app-text-secondary">
+
+                    Performed by:
+
+                    <span class="font-medium app-text">
+                        {{ log.actor.username }}
+                    </span>
+
+                </p>
+
+                <!-- Priority Change -->
+                {% if log.action == "PRIORITY_CHANGED" %}
+
+                <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+
+                    <div class="rounded-lg app-muted p-3">
+                        <p class="text-xs app-text-secondary">
+                            Previous Priority
+                        </p>
+                        <p class="mt-1 font-semibold app-text">
+                            {{ log.previous_priority|title }}
+                        </p>
+                    </div>
+
+                    <div class="rounded-lg app-muted p-3">
+                        <p class="text-xs app-text-secondary">
+                            New Priority
+                        </p>
+                        <p class="mt-1 font-semibold text-indigo-600 dark:text-indigo-400">
+                            {{ log.new_priority|title }}
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- Staff Assignment -->
+                {% elif log.action == "STAFF_ASSIGNED" or log.action == "STAFF_REASSIGNED" or log.action == "STAFF_UNASSIGNED" %}
+
+                <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+
+                    <div class="rounded-lg app-muted p-3">
+                        <p class="text-xs app-text-secondary">
+                            Previous Staff
+                        </p>
+                        <p class="mt-1 font-semibold app-text">
+                            {% if log.previous_assigned_to %}
+                                {{ log.previous_assigned_to.username }}
+                            {% else %}
+                                Unassigned
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <div class="rounded-lg app-muted p-3">
+                        <p class="text-xs app-text-secondary">
+                            New Staff
+                        </p>
+                        <p class="mt-1 font-semibold text-indigo-600 dark:text-indigo-400">
+                            {% if log.new_assigned_to %}
+                                {{ log.new_assigned_to.username }}
+                            {% else %}
+                                Unassigned
+                            {% endif %}
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- Status Change -->
+                {% elif log.action == "STATUS_CHANGED" %}
+
+                <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+
+                    <div class="rounded-lg app-muted p-3">
+                        <p class="text-xs app-text-secondary">
+                            Previous Status
+                        </p>
+                        <p class="mt-1 font-semibold app-text">
+                            {{ log.get_previous_status_display|default:log.previous_status|title }}
+                        </p>
+                    </div>
+
+                    <div class="rounded-lg app-muted p-3">
+                        <p class="text-xs app-text-secondary">
+                            New Status
+                        </p>
+                        <p class="mt-1 font-semibold text-indigo-600 dark:text-indigo-400">
+                            {{ log.get_new_status_display|default:log.new_status|title }}
+                        </p>
+                    </div>
+
+                </div>
+
+                {% endif %}
+
+                <!-- Private Note -->
+                {% if log.action == "INTERNAL_NOTE_ADDED" and log.note %}
+
+                <div class="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3">
+
+                    <p class="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
+
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="14" height="14"
+                             viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+
+                        Private Internal Note
+
+                    </p>
+
+                    <p class="whitespace-pre-line break-words text-sm leading-6 app-text-secondary">{{ log.note }}</p>
+
+                </div>
+
+                {% endif %}
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="mt-5 rounded-xl border border-dashed app-border px-5 py-10 text-center">
+
+            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full app-muted app-text-secondary">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="23" height="23"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 7v5l3 2"/>
+                </svg>
+
+            </div>
+
+            <p class="mt-3 text-sm app-text-secondary">
+                No audit activity recorded yet.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- Existing Internal Notes -->
+    {% if escalation.internal_notes %}
+
+    <section class="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5">
+
+        <h2 class="mb-3 flex items-center gap-2 font-semibold text-amber-700 dark:text-amber-400">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="17" height="17"
+                 viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+
+            Private Staff Notes
+
+        </h2>
+
+        <p class="whitespace-pre-line break-words text-sm leading-7 app-text-secondary">{{ escalation.internal_notes }}</p>
+
+    </section>
+
+    {% endif %}
+
+    <!-- Customer Resolution -->
+    {% if escalation.resolution_message %}
+
+    <section class="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-5">
+
+        <h2 class="mb-3 flex items-center gap-2 font-semibold text-emerald-700 dark:text-emerald-400">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="18" height="18"
+                 viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M20 6 9 17l-5-5"/>
+                <circle cx="12" cy="12" r="10"/>
+            </svg>
+
+            Customer Resolution Message
+
+        </h2>
+
+        <p class="whitespace-pre-line break-words text-sm leading-7 app-text-secondary">{{ escalation.resolution_message }}</p>
+
+        {% if escalation.resolved_at %}
+
+        <p class="mt-3 border-t border-emerald-500/20 pt-3 text-xs app-text-secondary">
+            Updated: {{ escalation.resolved_at|date:"d M Y, h:i A" }}
+        </p>
+
+        {% endif %}
+
+    </section>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

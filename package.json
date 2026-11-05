@@ -1,0 +1,9 @@
+{
+  "name": "netvibe-qrq",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "css:build": "npx @tailwindcss/cli -i ./assets/tailwind/input.css -o ./static/dist/output.css",
+    "css:watch": "npx @tailwindcss/cli -i ./assets/tailwind/input.css -o ./static/dist/output.css --watch"
+  }
+}

@@ -1,0 +1,226 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Invoices | QRQ{% endblock %}
+
+{% block content %}
+
+<div class="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- Page Header -->
+    <section class="space-y-2">
+
+        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-500">
+            Customer Account
+        </p>
+
+        <h1 class="text-2xl font-bold app-text sm:text-3xl">
+            My Invoices
+        </h1>
+
+        <p class="text-sm app-text-secondary">
+            View your service bills and payment status.
+        </p>
+
+    </section>
+
+    <!-- Invoice Summary -->
+    <section class="app-surface flex items-center justify-between gap-4 rounded-xl border app-border p-5 sm:p-6">
+
+        <div>
+            <p class="text-sm font-medium app-text-secondary">
+                Total Invoices
+            </p>
+
+            <p class="mt-2 text-3xl font-bold app-text">
+                {{ invoices|length }}
+            </p>
+        </div>
+
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="24" height="24"
+                 viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M4 2h16v20l-3-2-3 2-3-2-3 2-4-2z"/>
+                <path d="M8 7h8M8 11h8M8 15h4"/>
+            </svg>
+
+        </div>
+
+    </section>
+
+    <!-- Invoice List -->
+    {% if invoices %}
+
+    <section class="space-y-4">
+
+        <h2 class="text-lg font-semibold app-text">
+            Invoice History
+        </h2>
+
+        {% for invoice in invoices %}
+
+        <article class="app-surface overflow-hidden rounded-xl border app-border">
+
+            <div class="flex flex-col justify-between gap-5 p-4 sm:flex-row sm:items-center sm:p-6">
+
+                <!-- Invoice Information -->
+                <div class="min-w-0 flex-1">
+
+                    <p class="text-xs font-semibold uppercase tracking-wider app-text-secondary">
+                        Invoice Number
+                    </p>
+
+                    <h3 class="mt-1 break-words text-base font-bold text-indigo-600 dark:text-indigo-400">
+                        {{ invoice.invoice_number }}
+                    </h3>
+
+                    <p class="mt-4 break-words font-semibold app-text">
+                        {{ invoice.visit.service.name }}
+                    </p>
+
+                    <p class="mt-1 break-words text-sm app-text-secondary">
+                        {{ invoice.business.name }}
+                    </p>
+
+                    <p class="mt-3 flex items-center gap-2 text-xs app-text-secondary">
+
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="15" height="15"
+                             viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="17" rx="2"/>
+                            <path d="M16 2v4M8 2v4M3 10h18"/>
+                        </svg>
+
+                        Created {{ invoice.created_at|date:"d M Y, h:i A" }}
+
+                    </p>
+
+                </div>
+
+                <!-- Amount and Payment Status -->
+                <div class="flex min-w-0 flex-col gap-3 border-t app-border pt-4 sm:items-end sm:border-0 sm:pt-0">
+
+                    <div>
+                        <p class="text-xs font-medium app-text-secondary sm:text-right">
+                            Invoice Amount
+                        </p>
+
+                        <p class="mt-1 text-2xl font-bold app-text">
+                            {{ invoice.currency }} {{ invoice.amount|floatformat:2 }}
+                        </p>
+                    </div>
+
+                    <div>
+
+                        {% if invoice.payment_status == "APPROVED" %}
+
+                        <span class="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                            Payment Approved
+                        </span>
+
+                        {% elif invoice.payment_status == "PENDING" %}
+
+                        <span class="inline-flex items-center gap-2 rounded-full bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
+                            <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                            Payment Pending
+                        </span>
+
+                        {% elif invoice.payment_status == "REJECTED" %}
+
+                        <span class="inline-flex items-center gap-2 rounded-full bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-700 dark:text-red-400">
+                            <span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>
+                            Payment Rejected
+                        </span>
+
+                        {% elif invoice.payment_status == "NOT_REQUIRED" %}
+
+                        <span class="inline-flex items-center gap-2 rounded-full bg-sky-500/10 px-3 py-1.5 text-xs font-semibold text-sky-700 dark:text-sky-400">
+                            <span class="h-1.5 w-1.5 rounded-full bg-sky-500"></span>
+                            No Payment Required
+                        </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <a href="{% url 'billing:invoice_detail' invoice.id %}"
+                       class="btn-primary inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold sm:w-auto">
+
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="16" height="16"
+                             viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="M4 2h16v20l-3-2-3 2-3-2-3 2-4-2z"/>
+                            <path d="M8 7h8M8 11h8"/>
+                        </svg>
+
+                        View Invoice
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </article>
+
+        {% endfor %}
+
+    </section>
+
+    {% else %}
+
+    <!-- Empty State -->
+    <section class="app-surface rounded-xl border border-dashed app-border px-5 py-12 text-center sm:py-16">
+
+        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full app-muted app-text-secondary">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="26" height="26"
+                 viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M4 2h16v20l-3-2-3 2-3-2-3 2-4-2z"/>
+                <path d="M8 7h8M8 11h8"/>
+            </svg>
+
+        </div>
+
+        <h2 class="mt-5 text-xl font-bold app-text">
+            No Invoices Yet
+        </h2>
+
+        <p class="mx-auto mt-2 max-w-md text-sm leading-6 app-text-secondary">
+            Your invoices will appear here after your clinic service has been completed.
+        </p>
+
+        <a href="{% url 'core:dashboard' %}"
+           class="btn-primary mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold sm:w-auto">
+
+            Back to Dashboard
+
+        </a>
+
+    </section>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

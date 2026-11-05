@@ -1,0 +1,191 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Profile | QRQ{% endblock %}
+
+{% block content %}
+
+<div class="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- PAGE HEADER -->
+    <section>
+        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+            Customer Account
+        </p>
+
+        <h1 class="mt-1 text-2xl font-semibold app-text sm:text-3xl">
+            My Profile
+        </h1>
+
+        <p class="mt-2 text-sm app-text-secondary">
+            Manage your personal and emergency contact information.
+        </p>
+    </section>
+
+    <!-- PROFILE FORM -->
+    <form method="post" class="app-surface space-y-7 rounded-xl p-5 sm:p-7">
+
+        {% csrf_token %}
+
+        <!-- ACCOUNT INFORMATION -->
+        <section class="space-y-5">
+
+            <div>
+                <h2 class="font-semibold app-text">
+                    Account Information
+                </h2>
+                <p class="mt-1 text-xs app-text-secondary">
+                    Your account details and contact information.
+                </p>
+            </div>
+
+            <div class="space-y-2">
+                <label for="profile-username"
+                       class="block text-sm font-medium app-text">
+                    Username
+                </label>
+
+                <input
+                    id="profile-username"
+                    type="text"
+                    value="{{ request.user.username }}"
+                    class="form-control opacity-70"
+                    disabled
+                />
+
+                <p class="text-xs app-text-secondary">
+                    Your username cannot be changed here.
+                </p>
+            </div>
+
+            {% for field in form %}
+                {% if field.name == "email" or field.name == "phone_number" %}
+                <div class="space-y-2">
+
+                    <label for="{{ field.id_for_label }}"
+                           class="block text-sm font-medium app-text">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+                    <p class="flex items-start gap-1.5 text-sm text-red-600 dark:text-red-400">
+                        <i class="bi bi-exclamation-circle mt-0.5"></i>
+                        <span>{{ error }}</span>
+                    </p>
+                    {% endfor %}
+
+                </div>
+                {% endif %}
+            {% endfor %}
+
+        </section>
+
+        <div class="border-t app-border"></div>
+
+        <!-- PERSONAL INFORMATION -->
+        <section class="space-y-5">
+
+            <div>
+                <h2 class="font-semibold app-text">
+                    Personal Information
+                </h2>
+                <p class="mt-1 text-xs app-text-secondary">
+                    Additional information for your customer profile.
+                </p>
+            </div>
+
+            {% for field in form %}
+                {% if field.name == "date_of_birth" or field.name == "address" %}
+                <div class="space-y-2">
+
+                    <label for="{{ field.id_for_label }}"
+                           class="block text-sm font-medium app-text">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+                    <p class="flex items-start gap-1.5 text-sm text-red-600 dark:text-red-400">
+                        <i class="bi bi-exclamation-circle mt-0.5"></i>
+                        <span>{{ error }}</span>
+                    </p>
+                    {% endfor %}
+
+                </div>
+                {% endif %}
+            {% endfor %}
+
+        </section>
+
+        <div class="border-t app-border"></div>
+
+        <!-- EMERGENCY CONTACT -->
+        <section class="space-y-5">
+
+            <div>
+                <h2 class="font-semibold app-text">
+                    Emergency Contact
+                </h2>
+                <p class="mt-1 text-xs app-text-secondary">
+                    Contact details to use when emergency assistance is needed.
+                </p>
+            </div>
+
+            {% for field in form %}
+                {% if field.name == "emergency_contact_name" or field.name == "emergency_contact_phone" %}
+                <div class="space-y-2">
+
+                    <label for="{{ field.id_for_label }}"
+                           class="block text-sm font-medium app-text">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+                    <p class="flex items-start gap-1.5 text-sm text-red-600 dark:text-red-400">
+                        <i class="bi bi-exclamation-circle mt-0.5"></i>
+                        <span>{{ error }}</span>
+                    </p>
+                    {% endfor %}
+
+                </div>
+                {% endif %}
+            {% endfor %}
+
+        </section>
+
+        <!-- NON-FIELD ERRORS -->
+        {% if form.non_field_errors %}
+        <div class="flex gap-3 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-600 dark:text-red-400">
+            <i class="bi bi-exclamation-circle mt-0.5 shrink-0"></i>
+            <div>
+                {{ form.non_field_errors }}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- FORM ACTIONS -->
+        <div class="flex flex-col-reverse gap-3 border-t app-border pt-5 sm:flex-row sm:justify-end">
+
+            <a href="{% url 'core:dashboard' %}"
+               class="btn-secondary inline-flex items-center justify-center">
+                Cancel
+            </a>
+
+            <button type="submit"
+                    class="btn-primary inline-flex items-center justify-center gap-2">
+                <i class="bi bi-check-lg"></i>
+                Save Changes
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

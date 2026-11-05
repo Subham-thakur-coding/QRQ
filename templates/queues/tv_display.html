@@ -1,0 +1,1092 @@
+﻿
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080d1a">
+    <meta name="color-scheme" content="dark">
+
+    <title>Live Queue | {{ business.name }}</title>
+
+    <link rel="stylesheet" href="{% static 'dist/output.css' %}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            color-scheme: dark;
+            --bg: #080d1a;
+            --surface: #111a2b;
+            --surface-light: #172338;
+            --border: rgba(255,255,255,.09);
+            --muted: #94a3b8;
+            --text: #f8fafc;
+            --accent: #818cf8;
+            --green: #34d399;
+        }
+
+        html, body {
+            margin: 0;
+            min-width: 320px;
+            min-height: 100%;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+        }
+
+        button {
+            font: inherit;
+        }
+
+        .tv-shell {
+            width: 100%;
+            max-width: 1900px;
+            margin: auto;
+            padding: 20px 28px;
+        }
+
+        .tv-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding-bottom: 17px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-line {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 30px;
+            height: 30px;
+            place-items: center;
+            overflow: hidden;
+            border-radius: 8px;
+            background: #4f46e5;
+        }
+
+        .brand-mark img {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+        }
+
+        .live-dot {
+            width: 9px;
+            height: 9px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 12px rgba(52,211,153,.65);
+            animation: pulse 1.8s infinite;
+        }
+
+        @keyframes pulse {
+            50% { opacity: .45; }
+        }
+
+        .clinic-name {
+            margin-top: 9px;
+            font-size: clamp(21px, 2.5vw, 32px);
+            font-weight: 850;
+            letter-spacing: -.04em;
+            overflow-wrap: anywhere;
+        }
+
+        .department-name {
+            margin-top: 3px;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .connection {
+            text-align: right;
+        }
+
+        #connection-status {
+            font-size: 13px;
+            font-weight: 800;
+            color: #fbbf24;
+        }
+
+        #updated-at {
+            margin-top: 4px;
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        #clock {
+            color: #e2e8f0;
+            font-size: 20px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .fullscreen-btn {
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 9px 13px;
+            background: rgba(255,255,255,.07);
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+        .fullscreen-btn:hover {
+            background: rgba(255,255,255,.15);
+        }
+
+        .fullscreen-btn:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 3px;
+        }
+
+        .tv-main {
+            display: grid;
+            grid-template-columns: minmax(0, 1.8fr) minmax(220px, .8fr);
+            gap: 16px;
+            margin-top: 18px;
+        }
+
+        .panel {
+            min-width: 0;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            background: var(--surface);
+            padding: 17px;
+        }
+
+        .panel-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .panel-title {
+            font-size: 15px;
+            font-weight: 850;
+            letter-spacing: .02em;
+        }
+
+        .panel-subtitle {
+            margin-top: 3px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .small-label {
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+
+        .counter-badge {
+            flex-shrink: 0;
+            border: 1px solid rgba(129,140,248,.2);
+            border-radius: 20px;
+            padding: 5px 10px;
+            background: rgba(129,140,248,.1);
+            color: #a5b4fc;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .serving-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 11px;
+        }
+
+        .serving-card {
+            min-width: 0;
+            border: 1px solid rgba(129,140,248,.2);
+            border-radius: 12px;
+            padding: 15px;
+            background: linear-gradient(
+                145deg,
+                rgba(99,102,241,.14),
+                rgba(17,26,43,.9)
+            );
+        }
+
+        .serving-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .counter-name {
+            overflow: hidden;
+            color: #cbd5e1;
+            font-size: 12px;
+            font-weight: 800;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .called-badge {
+            flex-shrink: 0;
+            border-radius: 20px;
+            padding: 4px 8px;
+            background: rgba(52,211,153,.12);
+            color: #6ee7b7;
+            font-size: 9px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .token-number {
+            margin-top: 13px;
+            color: white;
+            font-size: clamp(32px, 4vw, 55px);
+            font-weight: 950;
+            line-height: 1;
+            letter-spacing: -.04em;
+            overflow-wrap: anywhere;
+        }
+
+        .service-info {
+            margin-top: 10px;
+            color: #a5b4fc;
+            font-size: 11px;
+            font-weight: 650;
+        }
+
+        .serving-status {
+            margin-top: 5px;
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            border: 1px dashed rgba(255,255,255,.13);
+            border-radius: 12px;
+            padding: 28px 15px;
+            color: var(--muted);
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .stats-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .stat-box {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            background: var(--surface-light);
+        }
+
+        .stat-name {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .stat-value {
+            margin-top: 4px;
+            font-size: clamp(23px, 3vw, 34px);
+            font-weight: 900;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stat-icon {
+            display: grid;
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+            place-items: center;
+            border-radius: 10px;
+            background: rgba(129,140,248,.12);
+            color: #a5b4fc;
+            font-size: 17px;
+            font-weight: 900;
+        }
+
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.5fr) minmax(220px, .8fr);
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .recent-list {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 9px;
+        }
+
+        .recent-card {
+            min-width: 0;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 12px;
+            background: var(--surface-light);
+        }
+
+        .recent-token {
+            overflow-wrap: anywhere;
+            color: #a5b4fc;
+            font-size: clamp(20px, 2.5vw, 29px);
+            font-weight: 900;
+            line-height: 1.1;
+        }
+
+        .recent-counter {
+            margin-top: 7px;
+            overflow: hidden;
+            color: #cbd5e1;
+            font-size: 11px;
+            font-weight: 700;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .recent-service {
+            margin-top: 4px;
+            overflow: hidden;
+            color: var(--muted);
+            font-size: 10px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .guidance-list {
+            display: grid;
+            gap: 13px;
+        }
+
+        .guidance-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .guidance-number {
+            display: grid;
+            width: 23px;
+            height: 23px;
+            flex-shrink: 0;
+            place-items: center;
+            border-radius: 7px;
+            background: rgba(129,140,248,.13);
+            color: #a5b4fc;
+            font-size: 11px;
+            font-weight: 900;
+        }
+
+        .guidance-text {
+            color: #cbd5e1;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .guidance-text strong {
+            color: white;
+        }
+
+        .tv-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 17px;
+            padding: 13px 2px 2px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .footer-brand {
+            color: #818cf8;
+            font-weight: 850;
+            letter-spacing: .13em;
+            text-transform: uppercase;
+        }
+
+        #tv-display:fullscreen {
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            background: var(--bg);
+        }
+
+        @media (min-width: 1500px) {
+            .tv-shell {
+                padding-top: 28px;
+            }
+
+            .panel {
+                padding: 21px;
+            }
+
+            .serving-card {
+                padding: 19px;
+            }
+        }
+
+        @media (max-width: 850px) {
+            .tv-shell {
+                padding: 16px;
+            }
+
+            .tv-main,
+            .bottom-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-panel {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .stat-box {
+                flex-direction: column-reverse;
+                align-items: flex-start;
+            }
+
+            .stat-icon {
+                width: 30px;
+                height: 30px;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .tv-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .header-right {
+                width: 100%;
+                justify-content: space-between;
+                flex-wrap: wrap;
+            }
+
+            .connection {
+                text-align: left;
+            }
+
+            .serving-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-panel {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-box {
+                flex-direction: row;
+                align-items: center;
+            }
+
+            .recent-list {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .tv-footer {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div
+    id="tv-display"
+    data-business="{{ business.slug }}"
+    data-department="{{ department.id }}"
+>
+
+    <div class="tv-shell">
+
+        <header class="tv-header">
+
+            <div>
+                <div class="brand-line">
+                    <span class="brand-mark">
+                        <img src="{% static 'images/qrq-mark.svg' %}" alt="QRQ">
+                    </span>
+
+                    <span class="live-dot"></span>
+                    QRQ Â· Live Queue
+                </div>
+
+                <h1 class="clinic-name">
+                    {{ business.name }}
+                </h1>
+
+                <p class="department-name">
+                    Department: {{ department.name }}
+                </p>
+            </div>
+
+            <div class="header-right">
+
+                <div class="connection">
+                    <p id="connection-status" aria-live="polite">
+                        Connecting...
+                    </p>
+
+                    <p id="updated-at">
+                        Waiting for updates
+                    </p>
+                </div>
+
+                <div id="clock">
+                    --:--
+                </div>
+
+                <button
+                    id="fullscreen-button"
+                    type="button"
+                    class="fullscreen-btn"
+                >
+                    Full Screen
+                </button>
+
+            </div>
+
+        </header>
+
+        <main>
+
+            <section class="tv-main">
+
+                <div class="panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2 class="panel-title">Now Serving</h2>
+                            <p class="panel-subtitle">
+                                Please check your token and counter
+                            </p>
+                        </div>
+
+                        <span class="counter-badge">
+                            LIVE UPDATES
+                        </span>
+                    </div>
+
+                    <div
+                        id="current-serving"
+                        class="serving-grid"
+                        aria-live="polite"
+                        aria-atomic="true"
+                    >
+                        <div class="empty-state">
+                            Waiting for queue information...
+                        </div>
+                    </div>
+
+                </div>
+
+                <aside class="panel stats-panel">
+
+                    <div class="stat-box">
+                        <div>
+                            <p class="stat-name">Customers Waiting</p>
+                            <p id="waiting-count" class="stat-value">--</p>
+                        </div>
+                        <span class="stat-icon">Q</span>
+                    </div>
+
+                    <div class="stat-box">
+                        <div>
+                            <p class="stat-name">Active Counters</p>
+                            <p id="active-counter-count" class="stat-value">--</p>
+                        </div>
+                        <span class="stat-icon">C</span>
+                    </div>
+
+                    <div class="stat-box">
+                        <div>
+                            <p class="stat-name">Recently Called</p>
+                            <p id="recent-count" class="stat-value">--</p>
+                        </div>
+                        <span class="stat-icon">â†—</span>
+                    </div>
+
+                </aside>
+
+            </section>
+
+            <section class="bottom-grid">
+
+                <div class="panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2 class="panel-title">Recently Called</h2>
+                            <p class="panel-subtitle">
+                                Latest queue announcements
+                            </p>
+                        </div>
+
+                        <span class="small-label">Latest 6</span>
+                    </div>
+
+                    <div
+                        id="recently-called"
+                        class="recent-list"
+                        aria-live="polite"
+                    >
+                        <div class="empty-state">
+                            No tokens called yet.
+                        </div>
+                    </div>
+
+                </div>
+
+                <aside class="panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2 class="panel-title">Visitor Information</h2>
+                            <p class="panel-subtitle">
+                                Please follow these instructions
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="guidance-list">
+
+                        <div class="guidance-item">
+                            <span class="guidance-number">1</span>
+                            <p class="guidance-text">
+                                Keep your <strong>queue token</strong> ready.
+                            </p>
+                        </div>
+
+                        <div class="guidance-item">
+                            <span class="guidance-number">2</span>
+                            <p class="guidance-text">
+                                Watch the screen for your token number.
+                            </p>
+                        </div>
+
+                        <div class="guidance-item">
+                            <span class="guidance-number">3</span>
+                            <p class="guidance-text">
+                                Proceed to the <strong>assigned counter</strong>
+                                when your token is called.
+                            </p>
+                        </div>
+
+                        <div class="guidance-item">
+                            <span class="guidance-number">4</span>
+                            <p class="guidance-text">
+                                If you miss your call, please contact clinic staff.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </aside>
+
+            </section>
+
+        </main>
+
+        <footer class="tv-footer">
+
+            <p>
+                Thank you for your patience. We are here to help.
+            </p>
+
+            <p class="footer-brand">
+                Powered by NetVibe
+            </p>
+
+        </footer>
+
+    </div>
+
+</div>
+
+<script>
+(() => {
+    "use strict";
+
+    const display = document.getElementById("tv-display");
+
+    if (!display) return;
+
+    const business = display.dataset.business;
+    const department = display.dataset.department;
+
+    const statusElement = document.getElementById("connection-status");
+    const updatedElement = document.getElementById("updated-at");
+    const currentElement = document.getElementById("current-serving");
+    const waitingElement = document.getElementById("waiting-count");
+    const activeCounterElement = document.getElementById("active-counter-count");
+    const recentCountElement = document.getElementById("recent-count");
+    const recentElement = document.getElementById("recently-called");
+    const fullscreenButton = document.getElementById("fullscreen-button");
+    const clockElement = document.getElementById("clock");
+
+    let socket = null;
+    let reconnectDelay = 2000;
+    let reconnectTimer = null;
+    let manuallyClosed = false;
+
+    function createElement(tag, className, text) {
+        const element = document.createElement(tag);
+        element.className = className;
+        element.textContent = text ?? "";
+        return element;
+    }
+
+    function showConnectionStatus(message, color) {
+        statusElement.textContent = message;
+        statusElement.style.color = color;
+    }
+
+    function updateClock() {
+        clockElement.textContent = new Intl.DateTimeFormat(
+            undefined,
+            {
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hour12: true
+            }
+        ).format(new Date());
+    }
+
+    function showEmpty(container, message) {
+        container.replaceChildren(
+            createElement("div", "empty-state", message)
+        );
+    }
+
+    function updateDisplay(data) {
+
+        waitingElement.textContent = data.waiting_count ?? 0;
+
+        currentElement.replaceChildren();
+
+        const counters = Array.isArray(data.counters)
+            ? data.counters
+            : [];
+
+        const activeCounters = counters.filter(
+            counter => counter && counter.token
+        );
+
+        activeCounterElement.textContent = activeCounters.length;
+
+        if (activeCounters.length === 0) {
+
+            showEmpty(
+                currentElement,
+                "No customers are being called right now."
+            );
+
+        } else {
+
+            activeCounters.forEach(counter => {
+
+                const card = createElement("article", "serving-card");
+                const top = createElement("div", "serving-card-top");
+
+                const counterName = createElement(
+                    "p",
+                    "counter-name",
+                    counter.name || "Counter"
+                );
+
+                const badge = createElement(
+                    "span",
+                    "called-badge",
+                    "Calling"
+                );
+
+                top.append(counterName, badge);
+
+                const token = createElement(
+                    "p",
+                    "token-number",
+                    counter.token
+                );
+
+                const serviceName = counter.service_name
+                    || counter.service
+                    || "";
+
+                const service = createElement(
+                    "p",
+                    "service-info",
+                    serviceName ? `Service: ${serviceName}` : ""
+                );
+
+                const status = createElement(
+                    "p",
+                    "serving-status",
+                    counter.status || "Please proceed"
+                );
+
+                card.append(top, token);
+
+                if (serviceName) {
+                    card.appendChild(service);
+                }
+
+                card.appendChild(status);
+                currentElement.appendChild(card);
+
+            });
+
+        }
+
+        recentElement.replaceChildren();
+
+        const recentItems = Array.isArray(data.recently_called)
+            ? data.recently_called.slice(0, 6)
+            : [];
+
+        recentCountElement.textContent = recentItems.length;
+
+        if (recentItems.length === 0) {
+
+            showEmpty(recentElement, "No tokens called yet.");
+
+        } else {
+
+            recentItems.forEach(item => {
+
+                const card = createElement("article", "recent-card");
+
+                const token = createElement(
+                    "p",
+                    "recent-token",
+                    item.token || "--"
+                );
+
+                const counter = createElement(
+                    "p",
+                    "recent-counter",
+                    item.counter || "Counter"
+                );
+
+                const serviceName = item.service_name
+                    || item.service
+                    || "";
+
+                card.append(token, counter);
+
+                if (serviceName) {
+                    card.appendChild(
+                        createElement(
+                            "p",
+                            "recent-service",
+                            serviceName
+                        )
+                    );
+                }
+
+                recentElement.appendChild(card);
+
+            });
+
+        }
+
+        updatedElement.textContent = data.updated_at
+            ? `Updated: ${data.updated_at}`
+            : "Queue updated";
+
+    }
+
+    function scheduleReconnect() {
+
+        if (reconnectTimer || manuallyClosed) return;
+
+        reconnectTimer = setTimeout(() => {
+            reconnectTimer = null;
+            connectSocket();
+
+            reconnectDelay = Math.min(
+                reconnectDelay * 1.5,
+                15000
+            );
+
+        }, reconnectDelay);
+
+    }
+
+    function connectSocket() {
+
+        if (manuallyClosed) return;
+
+        const protocol = window.location.protocol === "https:"
+            ? "wss:"
+            : "ws:";
+
+        const socketUrl =
+            `${protocol}//${window.location.host}` +
+            `/ws/tv/queue/${encodeURIComponent(business)}/${encodeURIComponent(department)}/`;
+
+        try {
+
+            socket = new WebSocket(socketUrl);
+
+            socket.onopen = () => {
+                showConnectionStatus(
+                    "â— Live Connected",
+                    "#34d399"
+                );
+
+                reconnectDelay = 2000;
+            };
+
+            socket.onmessage = event => {
+
+                try {
+                    updateDisplay(JSON.parse(event.data));
+                } catch (error) {
+                    console.error("Invalid queue update:", error);
+                }
+
+            };
+
+            socket.onclose = () => {
+
+                showConnectionStatus(
+                    "â— Reconnecting...",
+                    "#fbbf24"
+                );
+
+                scheduleReconnect();
+
+            };
+
+            socket.onerror = () => {
+
+                showConnectionStatus(
+                    "â— Connection Problem",
+                    "#f87171"
+                );
+
+                if (socket) socket.close();
+
+            };
+
+        } catch (error) {
+
+            console.error("WebSocket connection failed:", error);
+
+            showConnectionStatus(
+                "â— Connection Problem",
+                "#f87171"
+            );
+
+            scheduleReconnect();
+
+        }
+
+    }
+
+    fullscreenButton.addEventListener("click", async () => {
+
+        try {
+
+            if (!document.fullscreenElement) {
+                await display.requestFullscreen();
+            } else {
+                await document.exitFullscreen();
+            }
+
+        } catch (error) {
+            console.error("Fullscreen error:", error);
+        }
+
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+
+        fullscreenButton.textContent = document.fullscreenElement
+            ? "Exit Full Screen"
+            : "Full Screen";
+
+    });
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    window.addEventListener("pagehide", () => {
+
+        manuallyClosed = true;
+
+        if (reconnectTimer) {
+            clearTimeout(reconnectTimer);
+        }
+
+        if (socket) {
+            socket.close();
+        }
+
+    });
+
+    connectSocket();
+
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,347 @@
+
+{% extends "base.html" %}
+
+{% block title %}Visit Details | QRQ{% endblock %}
+
+{% block content %}
+
+<div class="mx-auto w-full max-w-3xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- Page Header -->
+    <section class="space-y-3">
+
+        <a href="{% url 'visits:history' %}"
+           class="inline-flex items-center gap-2 text-sm font-medium text-indigo-600 transition hover:underline dark:text-indigo-400">
+
+            <span aria-hidden="true">&larr;</span>
+            Back to Visit History
+
+        </a>
+
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-500">
+                Customer Portal
+            </p>
+
+            <h1 class="mt-1 text-2xl font-bold app-text sm:text-3xl">
+                Visit Details
+            </h1>
+
+            <p class="mt-1 text-sm app-text-secondary">
+                Your visit information and associated records.
+            </p>
+        </div>
+
+    </section>
+
+    <!-- Visit Information -->
+    <section class="app-surface overflow-hidden rounded-xl border app-border">
+
+        <div class="p-5 sm:p-6">
+
+            <!-- Service and Status -->
+            <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+
+                <div class="min-w-0">
+
+                    <p class="text-xs font-semibold uppercase tracking-wider app-text-secondary">
+                        Selected Service
+                    </p>
+
+                    <h2 class="mt-2 break-words text-xl font-bold app-text">
+                        {{ visit.service.name }}
+                    </h2>
+
+                </div>
+
+                <span class="inline-flex w-fit items-center rounded-full bg-indigo-500/10 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+                    {{ visit.get_status_display }}
+                </span>
+
+            </div>
+
+            <!-- Visit Details -->
+            <div class="mt-6 grid grid-cols-1 gap-5 border-t app-border pt-5 sm:grid-cols-2">
+
+                <div class="min-w-0">
+                    <p class="text-xs font-medium uppercase tracking-wider app-text-secondary">
+                        Clinic
+                    </p>
+
+                    <p class="mt-1.5 break-words font-semibold app-text">
+                        {{ visit.business.name }}
+                    </p>
+                </div>
+
+                <div class="min-w-0">
+                    <p class="text-xs font-medium uppercase tracking-wider app-text-secondary">
+                        Department
+                    </p>
+
+                    <p class="mt-1.5 break-words font-semibold app-text">
+                        {{ visit.department.name }}
+                    </p>
+                </div>
+
+                <div class="min-w-0">
+                    <p class="text-xs font-medium uppercase tracking-wider app-text-secondary">
+                        Service
+                    </p>
+
+                    <p class="mt-1.5 break-words font-semibold app-text">
+                        {{ visit.service.name }}
+                    </p>
+                </div>
+
+                <div class="min-w-0">
+                    <p class="text-xs font-medium uppercase tracking-wider app-text-secondary">
+                        Visit Date
+                    </p>
+
+                    <p class="mt-1.5 font-semibold app-text">
+                        {{ visit.created_at|date:"d M Y, h:i A" }}
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- Token and Counter -->
+            <div class="mt-6 grid grid-cols-1 gap-3 border-t app-border pt-5 sm:grid-cols-2">
+
+                <div class="rounded-xl border border-indigo-500/20 bg-indigo-500/5 p-4">
+
+                    <p class="text-xs font-medium app-text-secondary">
+                        Queue Token
+                    </p>
+
+                    <p class="mt-2 break-words text-xl font-bold text-indigo-600 dark:text-indigo-400">
+                        {% if ticket %}
+                            {{ ticket.display_token }}
+                        {% else %}
+                            Not available
+                        {% endif %}
+                    </p>
+
+                </div>
+
+                <div class="rounded-xl border app-border p-4">
+
+                    <p class="text-xs font-medium app-text-secondary">
+                        Assigned Counter
+                    </p>
+
+                    <p class="mt-2 break-words text-lg font-semibold app-text">
+                        {% if ticket and ticket.counter %}
+                            {{ ticket.counter.name }}
+                        {% else %}
+                            Not assigned
+                        {% endif %}
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- Booking Notes -->
+            {% if visit.customer_notes %}
+
+            <div class="mt-6 border-t app-border pt-5">
+
+                <p class="text-xs font-semibold uppercase tracking-wider app-text-secondary">
+                    Your Booking Notes
+                </p>
+
+                <p class="mt-2 whitespace-pre-line break-words text-sm leading-6 app-text">
+                    {{ visit.customer_notes }}
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+    <!-- Billing Information -->
+    <section class="app-surface overflow-hidden rounded-xl border app-border">
+
+        <div class="flex items-center gap-3 border-b app-border p-5 sm:p-6">
+
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="21" height="21"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="M4 2h16v20l-3-2-3 2-3-2-3 2-4-2z"/>
+                    <path d="M8 7h8M8 11h8M8 15h4"/>
+                </svg>
+
+            </div>
+
+            <div>
+                <h2 class="text-lg font-semibold app-text">
+                    Billing Information
+                </h2>
+
+                <p class="text-xs app-text-secondary">
+                    Invoice and payment details
+                </p>
+            </div>
+
+        </div>
+
+        <div class="p-5 sm:p-6">
+
+            {% if invoice %}
+
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+
+                <div class="min-w-0">
+                    <p class="text-xs font-medium app-text-secondary">
+                        Invoice Number
+                    </p>
+
+                    <p class="mt-1.5 break-words font-semibold app-text">
+                        {{ invoice.invoice_number }}
+                    </p>
+                </div>
+
+                <div>
+                    <p class="text-xs font-medium app-text-secondary">
+                        Amount
+                    </p>
+
+                    <p class="mt-1.5 text-2xl font-bold app-text">
+                        {{ invoice.currency }} {{ invoice.amount }}
+                    </p>
+                </div>
+
+                <div class="sm:col-span-2">
+                    <p class="text-xs font-medium app-text-secondary">
+                        Payment Status
+                    </p>
+
+                    <p class="mt-1.5 font-semibold app-text">
+                        {{ invoice.get_payment_status_display }}
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="mt-5 border-t app-border pt-5">
+
+                <a href="{% url 'billing:invoice_detail' invoice.pk %}"
+                   class="btn-primary inline-flex w-full items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold sm:w-auto">
+
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         width="17" height="17"
+                         viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <path d="M4 2h16v20l-3-2-3 2-3-2-3 2-4-2z"/>
+                        <path d="M8 7h8M8 11h8"/>
+                    </svg>
+
+                    Open Invoice
+
+                </a>
+
+            </div>
+
+            {% else %}
+
+            <div class="rounded-lg app-muted p-4">
+
+                <p class="text-sm app-text-secondary">
+                    No invoice has been generated for this visit yet.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+    <!-- Medical Documents -->
+    <section class="app-surface overflow-hidden rounded-xl border app-border">
+
+        <div class="flex items-center gap-3 border-b app-border p-5 sm:p-6">
+
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="21" height="21"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <path d="M14 2v6h6M12 11v6M9 14h6"/>
+                </svg>
+
+            </div>
+
+            <div>
+                <h2 class="text-lg font-semibold app-text">
+                    Medical Documents
+                </h2>
+
+                <p class="text-xs app-text-secondary">
+                    Your clinic records
+                </p>
+            </div>
+
+        </div>
+
+        <div class="p-5 sm:p-6">
+
+            <p class="text-sm leading-6 app-text-secondary">
+                View reports and documents uploaded by your clinic.
+            </p>
+
+            <a href="{% url 'documents:customer_documents' %}"
+               class="btn-secondary mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium sm:w-auto">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="17" height="17"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="M3 7h5l2 2h11v11H3z"/>
+                    <path d="M3 7V5a2 2 0 0 1 2-2h5l2 2h3"/>
+                </svg>
+
+                Open My Documents
+
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- Back to Visit History -->
+    <div class="pb-3">
+
+        <a href="{% url 'visits:history' %}"
+           class="inline-flex items-center gap-2 text-sm font-medium text-indigo-600 transition hover:underline dark:text-indigo-400">
+            <span aria-hidden="true">&larr;</span>
+            View All Visits
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

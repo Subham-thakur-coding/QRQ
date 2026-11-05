@@ -1,0 +1,752 @@
+
+{% extends "base.html" %}
+
+{% block title %}Staff Dashboard | QRQ{% endblock %}
+
+{% block content %}
+
+<div class="mx-auto max-w-7xl space-y-7 px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- Welcome -->
+    <section class="space-y-1">
+        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-500">
+            Staff Workspace
+        </p>
+
+        <h1 class="text-2xl font-bold app-text sm:text-3xl">
+            Welcome, {{ user.username }}
+        </h1>
+
+        <p class="text-sm app-text-secondary">
+            Your workspace for daily operations, customer service and staff activities.
+        </p>
+    </section>
+
+    <!-- My Employee Profile -->
+    <section class="app-surface rounded-xl p-4 sm:p-5">
+
+        <div class="flex items-center justify-between gap-3">
+
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-indigo-500">
+                    Employee Information
+                </p>
+
+                <h2 class="mt-1 text-lg font-semibold app-text">
+                    My Employee Profile
+                </h2>
+            </div>
+
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-500">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="21"
+                     height="21"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M5 21v-2a7 7 0 0 1 14 0v2"/>
+                </svg>
+            </div>
+
+        </div>
+
+        {% if staff_profile %}
+
+            <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+                <!-- Employee Name -->
+                <div class="min-w-0">
+                    <p class="text-xs font-medium app-text-secondary">
+                        Employee Name
+                    </p>
+
+                    <p class="mt-1 truncate text-sm font-semibold app-text">
+                        {{ staff_profile.user.get_full_name|default:staff_profile.user.username }}
+                    </p>
+                </div>
+
+                <!-- Employee ID -->
+                <div class="min-w-0">
+                    <p class="text-xs font-medium app-text-secondary">
+                        Employee ID
+                    </p>
+
+                    <p class="mt-1 truncate text-sm font-semibold app-text">
+                        {{ staff_profile.employee_id }}
+                    </p>
+                </div>
+
+                <!-- Department -->
+                <div class="min-w-0">
+                    <p class="text-xs font-medium app-text-secondary">
+                        Department
+                    </p>
+
+                    <p class="mt-1 truncate text-sm font-semibold app-text">
+                        {{ staff_profile.department.name|default:"Not assigned" }}
+                    </p>
+                </div>
+
+                <!-- Designation -->
+                <div class="min-w-0">
+                    <p class="text-xs font-medium app-text-secondary">
+                        Designation
+                    </p>
+
+                    <p class="mt-1 truncate text-sm font-semibold app-text">
+                        {{ staff_profile.designation|default:"Not specified" }}
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- Assigned Counters -->
+            <div class="mt-5 border-t app-border pt-4">
+
+                <p class="text-xs font-medium app-text-secondary">
+                    Assigned Active Counters
+                </p>
+
+                <div class="mt-2 flex flex-wrap gap-2">
+
+                    {% for counter in assigned_counters %}
+
+                        <span class="inline-flex items-center gap-2 rounded-lg border app-border px-3 py-2 text-xs font-semibold app-text">
+
+                            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+
+                            {{ counter.name }}
+
+                            <span class="app-text-secondary">
+                                ({{ counter.code }})
+                            </span>
+
+                        </span>
+
+                    {% empty %}
+
+                        <p class="text-sm app-text-secondary">
+                            No active counter assigned.
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <div class="mt-4 rounded-lg border app-border p-3">
+
+                <p class="text-sm app-text-secondary">
+                    Your employee profile has not been configured yet.
+                    Please contact your administrator or HR.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- Live Clock and Calendar -->
+    <section class="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2">
+
+        <!-- Live Clock -->
+        <div class="app-surface flex min-w-0 flex-col justify-between rounded-xl p-5 sm:p-6">
+
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="relative flex h-2.5 w-2.5 shrink-0">
+                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-50"></span>
+                        <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+                    </span>
+
+                    <p class="text-xs font-semibold uppercase tracking-wider text-emerald-600">
+                        Live Local Time
+                    </p>
+                </div>
+
+                <div class="mt-6">
+                    <p id="staff-clock"
+                       class="whitespace-nowrap text-3xl font-bold tracking-tight app-text tabular-nums sm:text-4xl lg:text-5xl"
+                       aria-live="off">
+                        --:--:--
+                    </p>
+
+                    <p id="staff-clock-period"
+                       class="mt-2 text-sm font-medium app-text-secondary">
+                        Loading...
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-6 border-t app-border pt-4">
+                <p id="staff-clock-date"
+                   class="text-sm font-medium app-text">
+                    Loading date...
+                </p>
+
+                <p class="mt-1 text-xs app-text-secondary">
+                    Based on your device's local time.
+                </p>
+            </div>
+
+        </div>
+
+        <!-- Calendar -->
+        <div class="app-surface flex min-w-0 flex-col rounded-xl p-4 sm:p-5">
+
+            <!-- Calendar Header -->
+            <div class="flex items-center justify-between gap-2">
+
+                <div class="min-w-0">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-indigo-500">
+                        Calendar
+                    </p>
+
+                    <h2 id="calendar-month"
+                        class="mt-1 truncate text-lg font-semibold app-text">
+                        Loading...
+                    </h2>
+                </div>
+
+                <div class="flex shrink-0 items-center gap-2">
+
+                    <button type="button"
+                            id="calendar-prev"
+                            aria-label="Previous month"
+                            class="flex h-9 w-9 items-center justify-center rounded-lg border app-border app-text transition hover:bg-indigo-500/10">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="18" height="18" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m15 18-6-6 6-6"/>
+                        </svg>
+                    </button>
+
+                    <button type="button"
+                            id="calendar-next"
+                            aria-label="Next month"
+                            class="flex h-9 w-9 items-center justify-center rounded-lg border app-border app-text transition hover:bg-indigo-500/10">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="18" height="18" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m9 18 6-6-6-6"/>
+                        </svg>
+                    </button>
+
+                </div>
+            </div>
+
+            <!-- Weekday Headings -->
+            <div class="mt-5 grid grid-cols-7 gap-1 text-center">
+
+                <div class="py-2 text-xs font-semibold app-text-secondary">Mon</div>
+                <div class="py-2 text-xs font-semibold app-text-secondary">Tue</div>
+                <div class="py-2 text-xs font-semibold app-text-secondary">Wed</div>
+                <div class="py-2 text-xs font-semibold app-text-secondary">Thu</div>
+                <div class="py-2 text-xs font-semibold app-text-secondary">Fri</div>
+                <div class="py-2 text-xs font-semibold app-text-secondary">Sat</div>
+                <div class="py-2 text-xs font-semibold app-text-secondary">Sun</div>
+
+            </div>
+
+            <!-- Calendar Dates -->
+            <div id="calendar-days"
+                 class="grid grid-cols-7 gap-x-1 gap-y-1 text-center"
+                 aria-label="Calendar dates">
+            </div>
+
+            <!-- Calendar Footer -->
+            <div class="mt-auto flex items-center justify-between gap-2 border-t app-border pt-3">
+
+                <div class="flex items-center gap-2">
+                    <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-indigo-500"></span>
+                    <span class="text-xs app-text-secondary">Today</span>
+                </div>
+
+                <button type="button"
+                        id="calendar-today"
+                        class="text-xs font-semibold text-indigo-500 hover:underline">
+                    Go to Today
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Daily Work Routine -->
+    <section class="app-surface space-y-4 rounded-xl p-4 sm:p-5">
+
+        <div>
+            <h2 class="text-lg font-semibold app-text">
+                Your Daily Work Routine
+            </h2>
+            <p class="mt-1 text-sm app-text-secondary">
+                Follow these steps to keep your daily work organized.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+
+            <div class="flex gap-3 rounded-lg border app-border p-3">
+                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-sm font-bold text-emerald-600">
+                    01
+                </div>
+                <div class="min-w-0">
+                    <h3 class="text-sm font-semibold app-text">
+                        Start Your Shift
+                    </h3>
+                    <p class="mt-1 text-xs leading-5 app-text-secondary">
+                        Record your attendance and check your assigned work.
+                    </p>
+                    <a href="{% url 'staff:attendance' %}"
+                       class="mt-2 inline-block text-xs font-semibold text-indigo-500 hover:underline">
+                        Open Attendance →
+                    </a>
+                </div>
+            </div>
+
+            <div class="flex gap-3 rounded-lg border app-border p-3">
+                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 text-sm font-bold text-indigo-500">
+                    02
+                </div>
+                <div class="min-w-0">
+                    <h3 class="text-sm font-semibold app-text">
+                        Serve Customers
+                    </h3>
+                    <p class="mt-1 text-xs leading-5 app-text-secondary">
+                        Handle your queue and keep customer service moving.
+                    </p>
+                    <a href="{% url 'queues:staff_queue' %}"
+                       class="mt-2 inline-block text-xs font-semibold text-indigo-500 hover:underline">
+                        Open Queue →
+                    </a>
+                </div>
+            </div>
+
+            <div class="flex gap-3 rounded-lg border app-border p-3">
+                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-sm font-bold text-amber-600">
+                    03
+                </div>
+                <div class="min-w-0">
+                    <h3 class="text-sm font-semibold app-text">
+                        Review Pending Work
+                    </h3>
+                    <p class="mt-1 text-xs leading-5 app-text-secondary">
+                        Review assigned escalations and follow up where needed.
+                    </p>
+                    <a href="{% url 'escalations:staff_list' %}"
+                       class="mt-2 inline-block text-xs font-semibold text-indigo-500 hover:underline">
+                        Open Escalations →
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Staff Operations -->
+    <section class="space-y-4">
+
+        <div>
+            <h2 class="text-lg font-semibold app-text">
+                Staff Operations
+            </h2>
+            <p class="mt-1 text-sm app-text-secondary">
+                Access your operational tools and personal work records.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+
+            <!-- Queue Management -->
+            <a href="{% url 'queues:staff_queue' %}"
+               class="app-surface group block rounded-xl p-4 transition hover:border-indigo-400 sm:p-5">
+
+                <div class="flex items-center justify-between">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21"
+                             viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="10" cy="7" r="4"/>
+                            <path d="M20 8v6M23 11h-6"/>
+                        </svg>
+                    </div>
+                    <span class="text-sm app-text-secondary group-hover:text-indigo-500">→</span>
+                </div>
+
+                <h3 class="mt-4 font-semibold app-text">Queue Management</h3>
+                <p class="mt-1 text-sm leading-6 app-text-secondary">
+                    Manage assigned counters, call customers, update queue status and complete services.
+                </p>
+                <p class="mt-4 text-sm font-medium text-indigo-500">
+                    Open Queue →
+                </p>
+            </a>
+
+            <!-- Escalations -->
+            <a href="{% url 'escalations:staff_list' %}"
+               class="app-surface group block rounded-xl p-4 transition hover:border-amber-400 sm:p-5">
+
+                <div class="flex items-center justify-between">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21"
+                             viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 9v4M12 17h.01"/>
+                            <path d="M10.3 3.9 2.5 17.4A2 2 0 0 0 4.2 20h15.6a2 2 0 0 0 1.7-2.6L13.7 3.9a2 2 0 0 0-3.4 0Z"/>
+                        </svg>
+                    </div>
+                    <span class="text-sm app-text-secondary group-hover:text-amber-500">→</span>
+                </div>
+
+                <h3 class="mt-4 font-semibold app-text">Escalation Management</h3>
+                <p class="mt-1 text-sm leading-6 app-text-secondary">
+                    Review assigned customer complaints, update priorities and manage resolutions.
+                </p>
+                <p class="mt-4 text-sm font-medium text-amber-600">
+                    Open Escalations →
+                </p>
+            </a>
+
+            <!-- Attendance -->
+            <a href="{% url 'staff:attendance' %}"
+               class="app-surface group block rounded-xl p-4 transition hover:border-emerald-400 sm:p-5">
+
+                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21"
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="17" rx="2"/>
+                        <path d="M16 2v4M8 2v4M3 10h18"/>
+                        <path d="m9 16 2 2 4-4"/>
+                    </svg>
+                </div>
+
+                <h3 class="mt-4 font-semibold app-text">My Attendance</h3>
+                <p class="mt-1 text-sm leading-6 app-text-secondary">
+                    Check in, check out and review your daily attendance history.
+                </p>
+                <p class="mt-4 text-sm font-medium text-emerald-600">
+                    Open Attendance →
+                </p>
+            </a>
+
+            <!-- Leave -->
+            <a href="{% url 'staff:leave_list' %}"
+               class="app-surface group block rounded-xl p-4 transition hover:border-amber-400 sm:p-5">
+
+                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21"
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="17" rx="2"/>
+                        <path d="M16 2v4M8 2v4M3 10h18M8 14h8M8 17h5"/>
+                    </svg>
+                </div>
+
+                <h3 class="mt-4 font-semibold app-text">My Leave Requests</h3>
+                <p class="mt-1 text-sm leading-6 app-text-secondary">
+                    Apply for leave, view previous applications and track approval status.
+                </p>
+                <p class="mt-4 text-sm font-medium text-amber-600">
+                    Manage Leave →
+                </p>
+            </a>
+
+            <!-- Payroll -->
+            <a href="{% url 'hr:employee_payroll_history' %}"
+               class="app-surface group block rounded-xl p-4 transition hover:border-sky-400 sm:p-5">
+
+                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21"
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="5" width="18" height="14" rx="2"/>
+                        <path d="M3 10h18M7 15h3M16 15h1"/>
+                    </svg>
+                </div>
+
+                <h3 class="mt-4 font-semibold app-text">My Payroll</h3>
+                <p class="mt-1 text-sm leading-6 app-text-secondary">
+                    View monthly salary records, deductions, net salary and payment status.
+                </p>
+                <p class="mt-4 text-sm font-medium text-sky-600">
+                    View Payroll →
+                </p>
+            </a>
+
+        </div>
+    </section>
+
+    <!-- Productivity Reminders -->
+    <section class="app-surface space-y-4 rounded-xl p-4 sm:p-5">
+
+        <div>
+            <h2 class="text-lg font-semibold app-text">
+                Workday Reminders
+            </h2>
+            <p class="mt-1 text-sm app-text-secondary">
+                A few simple habits to help maintain service quality.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+
+            <div class="flex gap-3">
+                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600">
+                    <span class="text-sm">✓</span>
+                </div>
+                <div>
+                    <h3 class="text-sm font-medium app-text">
+                        Keep attendance updated
+                    </h3>
+                    <p class="mt-1 text-xs leading-5 app-text-secondary">
+                        Record your shift attendance accurately.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-500">
+                    <span class="text-sm">✓</span>
+                </div>
+                <div>
+                    <h3 class="text-sm font-medium app-text">
+                        Keep the queue moving
+                    </h3>
+                    <p class="mt-1 text-xs leading-5 app-text-secondary">
+                        Update customer statuses promptly after each service.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600">
+                    <span class="text-sm">✓</span>
+                </div>
+                <div>
+                    <h3 class="text-sm font-medium app-text">
+                        Follow up on escalations
+                    </h3>
+                    <p class="mt-1 text-xs leading-5 app-text-secondary">
+                        Avoid leaving assigned customer complaints unattended.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600">
+                    <span class="text-sm">✓</span>
+                </div>
+                <div>
+                    <h3 class="text-sm font-medium app-text">
+                        Review your personal records
+                    </h3>
+                    <p class="mt-1 text-xs leading-5 app-text-secondary">
+                        Check leave applications and monthly payroll records.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+{{ block.super }}
+
+<script>
+(function () {
+    "use strict";
+
+    // -----------------------------------------
+    // Live Clock
+    // -----------------------------------------
+
+    const clockElement = document.getElementById("staff-clock");
+    const periodElement = document.getElementById("staff-clock-period");
+    const dateElement = document.getElementById("staff-clock-date");
+
+    const timeFormatter = new Intl.DateTimeFormat(undefined, {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+    });
+
+    const periodFormatter = new Intl.DateTimeFormat(undefined, {
+        hour: "numeric",
+        hour12: true
+    });
+
+    const dateFormatter = new Intl.DateTimeFormat(undefined, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+
+    function updateClock() {
+        const now = new Date();
+
+        if (clockElement) {
+            clockElement.textContent = timeFormatter.format(now);
+        }
+
+        if (periodElement) {
+            const parts = periodFormatter.formatToParts(now);
+            const period = parts.find(part => part.type === "dayPeriod");
+
+            periodElement.textContent = period ? period.value : "";
+        }
+
+        if (dateElement) {
+            dateElement.textContent = dateFormatter.format(now);
+        }
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+
+    // -----------------------------------------
+    // Interactive Calendar
+    // -----------------------------------------
+
+    const monthElement = document.getElementById("calendar-month");
+    const daysElement = document.getElementById("calendar-days");
+    const previousButton = document.getElementById("calendar-prev");
+    const nextButton = document.getElementById("calendar-next");
+    const todayButton = document.getElementById("calendar-today");
+
+    if (!monthElement || !daysElement) {
+        return;
+    }
+
+    const today = new Date();
+
+    let displayedYear = today.getFullYear();
+    let displayedMonth = today.getMonth();
+
+    const monthFormatter = new Intl.DateTimeFormat(undefined, {
+        month: "long",
+        year: "numeric"
+    });
+
+    function renderCalendar() {
+        const firstDay = new Date(
+            displayedYear,
+            displayedMonth,
+            1
+        );
+
+        const totalDays = new Date(
+            displayedYear,
+            displayedMonth + 1,
+            0
+        ).getDate();
+
+        // Monday-first calendar.
+        const startingDay = (firstDay.getDay() + 6) % 7;
+
+        monthElement.textContent = monthFormatter.format(firstDay);
+        daysElement.replaceChildren();
+
+        // Empty cells before the first day.
+        for (let i = 0; i < startingDay; i++) {
+            const emptyCell = document.createElement("div");
+            emptyCell.className = "min-w-0";
+            emptyCell.setAttribute("aria-hidden", "true");
+            daysElement.appendChild(emptyCell);
+        }
+
+        // Calendar dates.
+        for (let day = 1; day <= totalDays; day++) {
+            const cell = document.createElement("div");
+
+            cell.className = "flex min-w-0 items-center justify-center";
+
+            const dateElement = document.createElement("span");
+
+            dateElement.textContent = day;
+
+            dateElement.className =
+                "flex aspect-square w-full max-w-9 items-center justify-center rounded-full text-xs font-medium app-text sm:text-sm";
+
+            const isToday =
+                day === today.getDate() &&
+                displayedMonth === today.getMonth() &&
+                displayedYear === today.getFullYear();
+
+            if (isToday) {
+                dateElement.classList.remove("app-text");
+                dateElement.classList.add(
+                    "bg-indigo-600",
+                    "font-semibold",
+                    "text-white"
+                );
+
+                dateElement.setAttribute("aria-current", "date");
+            }
+
+            cell.appendChild(dateElement);
+            daysElement.appendChild(cell);
+        }
+    }
+
+    function changeMonth(amount) {
+        const newDate = new Date(
+            displayedYear,
+            displayedMonth + amount,
+            1
+        );
+
+        displayedYear = newDate.getFullYear();
+        displayedMonth = newDate.getMonth();
+
+        renderCalendar();
+    }
+
+    if (previousButton) {
+        previousButton.addEventListener("click", function () {
+            changeMonth(-1);
+        });
+    }
+
+    if (nextButton) {
+        nextButton.addEventListener("click", function () {
+            changeMonth(1);
+        });
+    }
+
+    if (todayButton) {
+        todayButton.addEventListener("click", function () {
+            displayedYear = today.getFullYear();
+            displayedMonth = today.getMonth();
+
+            renderCalendar();
+        });
+    }
+
+    renderCalendar();
+
+})();
+</script>
+
+{% endblock %}

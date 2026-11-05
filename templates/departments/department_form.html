@@ -1,0 +1,115 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | QRQ{% endblock %}
+
+{% block content %}
+
+<div class="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- PAGE HEADER -->
+    <section class="space-y-3">
+
+        <a href="{% url 'departments:department_list' %}?business={{ business.pk }}"
+           class="inline-flex items-center gap-2 text-sm font-medium app-text-secondary transition hover:app-text">
+            <i class="bi bi-arrow-left"></i>
+            Back to Departments
+        </a>
+
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                Department Management
+            </p>
+
+            <h1 class="mt-1 text-2xl font-semibold app-text sm:text-3xl">
+                {{ page_title }}
+            </h1>
+
+            <p class="mt-2 text-sm app-text-secondary">
+                Configure a department for {{ business.name }}.
+            </p>
+        </div>
+
+    </section>
+
+    <!-- DEPARTMENT FORM -->
+    <form method="post"
+          action="{% if department %}{% url 'departments:department_edit' department.pk %}?business={{ business.pk }}{% else %}{% url 'departments:department_create' %}?business={{ business.pk }}{% endif %}"
+          class="app-surface space-y-6 rounded-xl p-5 sm:p-7">
+
+        {% csrf_token %}
+
+        <input type="hidden" name="business_id" value="{{ business.pk }}">
+
+        {% if form.non_field_errors %}
+        <div class="flex gap-3 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-600 dark:text-red-400">
+            <i class="bi bi-exclamation-circle mt-0.5 shrink-0"></i>
+            <div>
+                {{ form.non_field_errors }}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- FORM FIELDS -->
+        <div class="space-y-5">
+
+            {% for field in form %}
+
+            <div class="space-y-2">
+
+                <label for="{{ field.id_for_label }}"
+                       class="block text-sm font-medium app-text">
+                    {{ field.label }}
+
+                    {% if field.field.required %}
+                    <span class="text-red-500">*</span>
+                    {% endif %}
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                <p class="text-xs leading-relaxed app-text-secondary">
+                    {{ field.help_text|safe }}
+                </p>
+                {% endif %}
+
+                {% for error in field.errors %}
+                <p class="flex items-start gap-1.5 text-sm text-red-600 dark:text-red-400">
+                    <i class="bi bi-exclamation-circle mt-0.5 shrink-0"></i>
+                    <span>{{ error }}</span>
+                </p>
+                {% endfor %}
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- FORM ACTIONS -->
+        <div class="flex flex-col-reverse justify-end gap-3 border-t app-border pt-5 sm:flex-row">
+
+            <a href="{% url 'departments:department_list' %}?business={{ business.pk }}"
+               class="btn-secondary inline-flex items-center justify-center gap-2">
+                Cancel
+            </a>
+
+            <button type="submit"
+                    class="btn-primary inline-flex items-center justify-center gap-2">
+                {% if department %}
+                <i class="bi bi-check-lg"></i>
+                Save Changes
+                {% else %}
+                <i class="bi bi-plus-lg"></i>
+                Create Department
+                {% endif %}
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

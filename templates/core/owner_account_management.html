@@ -1,0 +1,278 @@
+
+{% extends "base.html" %}
+
+{% block title %}User &amp; Access Management | QRQ{% endblock %}
+
+{% block content %}
+
+<div class="mx-auto max-w-7xl space-y-7 px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- Page Heading -->
+    <section class="space-y-3">
+        <a href="{% url 'core:dashboard' %}"
+           class="inline-flex items-center gap-2 text-sm font-medium app-text-secondary transition hover:text-indigo-600">
+            <span aria-hidden="true">&larr;</span>
+            Back to Owner Dashboard
+        </a>
+
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-500">
+                Owner Dashboard
+            </p>
+
+            <h1 class="mt-1 text-2xl font-bold app-text sm:text-3xl">
+                User &amp; Access Management
+            </h1>
+
+            <p class="mt-1 text-sm app-text-secondary">
+                Create and manage Admin and HR accounts for your businesses.
+            </p>
+        </div>
+    </section>
+
+    <!-- Business Selector -->
+    {% if businesses|length > 1 %}
+    <section class="app-surface rounded-xl border app-border p-4 sm:p-5">
+
+        <div class="mb-3">
+            <h2 class="font-semibold app-text">
+                Business Selection
+            </h2>
+
+            <p class="mt-1 text-sm app-text-secondary">
+                Choose the business whose management accounts you want to manage.
+            </p>
+        </div>
+
+        <form method="get" class="flex flex-col gap-3 sm:flex-row sm:items-end">
+
+            <div class="min-w-0 flex-1 space-y-2">
+                <label for="business"
+                       class="block text-sm font-medium app-text">
+                    Select Business
+                </label>
+
+                <select name="business"
+                        id="business"
+                        class="form-control w-full">
+
+                    {% for business in businesses %}
+                    <option value="{{ business.pk }}"
+                        {% if selected_business.pk == business.pk %}selected{% endif %}>
+                        {{ business.name }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <button type="submit"
+                    class="btn-primary w-full rounded-lg px-5 py-2.5 text-sm font-medium sm:w-auto">
+                Switch Business
+            </button>
+
+        </form>
+
+    </section>
+    {% endif %}
+
+    <!-- Account Creation -->
+    <section class="app-surface overflow-hidden rounded-xl border app-border">
+
+        <div class="border-b app-border p-4 sm:p-6">
+            <h2 class="text-lg font-semibold app-text">
+                Create Management Account
+            </h2>
+
+            <p class="mt-1 text-sm app-text-secondary">
+                {% if selected_business %}
+                    New accounts will be assigned to {{ selected_business.name }}.
+                {% else %}
+                    Select an active business to continue.
+                {% endif %}
+            </p>
+        </div>
+
+        <form method="post" class="space-y-5 p-4 sm:p-6">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-600"
+                 role="alert">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            <div class="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2">
+
+                {% for field in form %}
+                <div class="min-w-0 space-y-2">
+
+                    <label for="{{ field.id_for_label }}"
+                           class="block text-sm font-medium app-text">
+                        {{ field.label }}
+
+                        {% if field.field.required %}
+                        <span class="text-red-500">*</span>
+                        {% endif %}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                    <p class="text-xs leading-5 app-text-secondary">
+                        {{ field.help_text }}
+                    </p>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                    <p class="text-sm text-red-600" role="alert">
+                        {{ error }}
+                    </p>
+                    {% endfor %}
+
+                </div>
+                {% endfor %}
+
+            </div>
+
+            <div class="flex flex-col-reverse gap-3 border-t app-border pt-5 sm:flex-row sm:justify-end">
+
+                <a href="{% url 'core:dashboard' %}"
+                   class="inline-flex w-full items-center justify-center rounded-lg border app-border px-5 py-2.5 text-sm font-medium app-text transition hover:bg-black/5 dark:hover:bg-white/5 sm:w-auto">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        {% if not selected_business %}disabled{% endif %}
+                        class="btn-primary w-full rounded-lg px-5 py-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">
+                    Create Account
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- Existing Management Accounts -->
+    <section class="space-y-4">
+
+        <div>
+            <h2 class="text-lg font-semibold app-text">
+                Existing Management Accounts
+            </h2>
+
+            <p class="mt-1 text-sm app-text-secondary">
+                {% if selected_business %}
+                    Admin and HR accounts assigned to {{ selected_business.name }}.
+                {% else %}
+                    Management accounts assigned to your businesses.
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="app-surface overflow-hidden rounded-xl border app-border">
+
+            {% if accounts %}
+
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[600px] text-left text-sm">
+
+                    <thead class="border-b app-border">
+                        <tr class="app-text-secondary">
+                            <th scope="col" class="px-4 py-3 font-medium sm:px-5">
+                                Username
+                            </th>
+
+                            <th scope="col" class="px-4 py-3 font-medium sm:px-5">
+                                Email
+                            </th>
+
+                            <th scope="col" class="px-4 py-3 font-medium sm:px-5">
+                                Role
+                            </th>
+
+                            <th scope="col" class="px-4 py-3 font-medium sm:px-5">
+                                Access Status
+                            </th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="divide-y app-border">
+
+                        {% for membership in accounts %}
+                        <tr class="transition hover:bg-black/[0.02] dark:hover:bg-white/[0.03]">
+
+                            <td class="whitespace-nowrap px-4 py-4 font-medium app-text sm:px-5">
+                                {{ membership.user.username }}
+                            </td>
+
+                            <td class="px-4 py-4 app-text-secondary sm:px-5">
+                                {{ membership.user.email|default:"—" }}
+                            </td>
+
+                            <td class="whitespace-nowrap px-4 py-4 app-text sm:px-5">
+                                {{ membership.get_role_display }}
+                            </td>
+
+                            <td class="whitespace-nowrap px-4 py-4 sm:px-5">
+                                {% if membership.is_active and membership.user.is_active %}
+                                <span class="inline-flex items-center gap-2 text-xs font-medium text-emerald-600">
+                                    <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                                    Active
+                                </span>
+                                {% else %}
+                                <span class="inline-flex items-center gap-2 text-xs font-medium text-red-500">
+                                    <span class="h-2 w-2 rounded-full bg-red-500"></span>
+                                    Inactive
+                                </span>
+                                {% endif %}
+                            </td>
+
+                        </tr>
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+            {% else %}
+
+            <div class="px-5 py-12 text-center">
+
+                <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         width="24" height="24"
+                         viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="10" cy="7" r="4"/>
+                        <path d="M20 8v6M23 11h-6"/>
+                    </svg>
+                </div>
+
+                <h3 class="mt-4 font-semibold app-text">
+                    No management accounts yet
+                </h3>
+
+                <p class="mx-auto mt-2 max-w-md text-sm leading-6 app-text-secondary">
+                    Create your first Admin or HR account using the form above.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

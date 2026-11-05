@@ -1,0 +1,185 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | QRQ{% endblock %}
+
+{% block content %}
+
+<div class="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- PAGE HEADER -->
+    <section>
+        <a href="{% url 'counters:counter_list' %}?business={{ business.pk }}"
+           class="app-link inline-flex items-center gap-2 text-sm font-medium">
+            <i class="bi bi-arrow-left"></i>
+            Back to Counter Management
+        </a>
+
+        <div class="mt-4">
+            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                Operations Management
+            </p>
+            <h1 class="mt-1 text-2xl font-semibold app-text sm:text-3xl">
+                {{ page_title }}
+            </h1>
+            <p class="mt-1 text-sm app-text-secondary">
+                Configure the counter and assign eligible employees.
+            </p>
+        </div>
+    </section>
+
+    <!-- COUNTER FORM -->
+    <section class="app-surface rounded-xl p-5 sm:p-6">
+
+        <div class="mb-6 border-b app-border pb-4">
+            <h2 class="font-semibold app-text">Counter Information</h2>
+            <p class="mt-1 text-sm app-text-secondary">
+                Enter the counter details and configure its availability.
+            </p>
+        </div>
+
+        <form method="post" class="space-y-5">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-600 dark:text-red-400"
+                 role="alert">
+                <p class="mb-1 font-semibold">Please correct the following:</p>
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            <!-- DEPARTMENT -->
+            <div>
+                <label for="{{ form.department.id_for_label }}"
+                       class="mb-2 block text-sm font-medium app-text">
+                    Department
+                </label>
+
+                {{ form.department }}
+
+                {% for error in form.department.errors %}
+                <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <!-- COUNTER NAME -->
+            <div>
+                <label for="{{ form.name.id_for_label }}"
+                       class="mb-2 block text-sm font-medium app-text">
+                    Counter Name
+                </label>
+
+                {{ form.name }}
+
+                {% for error in form.name.errors %}
+                <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <!-- COUNTER CODE -->
+            <div>
+                <label for="{{ form.code.id_for_label }}"
+                       class="mb-2 block text-sm font-medium app-text">
+                    Counter Code
+                </label>
+
+                {{ form.code }}
+
+                <p class="mt-2 text-xs app-text-secondary">
+                    <i class="bi bi-info-circle mr-1"></i>
+                    Must be unique within the selected department.
+                </p>
+
+                {% for error in form.code.errors %}
+                <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <!-- EMPLOYEE ASSIGNMENT -->
+            <div class="border-t app-border pt-5">
+                <div class="mb-3">
+                    <h3 class="text-sm font-semibold app-text">
+                        Employee Assignment
+                    </h3>
+                    <p class="mt-1 text-xs app-text-secondary">
+                        Select eligible employees who will operate this counter.
+                    </p>
+                </div>
+
+                <label for="{{ form.assigned_staff.id_for_label }}"
+                       class="mb-2 block text-sm font-medium app-text">
+                    Assign Employees
+                </label>
+
+                {{ form.assigned_staff }}
+
+                {% if form.assigned_staff.help_text %}
+                <p class="mt-2 text-xs app-text-secondary">
+                    {{ form.assigned_staff.help_text }}
+                </p>
+                {% endif %}
+
+                {% for error in form.assigned_staff.errors %}
+                <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <!-- COUNTER STATUS -->
+            <div class="border-t app-border pt-5">
+                <h3 class="mb-3 text-sm font-semibold app-text">
+                    Counter Availability
+                </h3>
+
+                <div class="rounded-xl border app-border p-4">
+                    <label for="{{ form.is_active.id_for_label }}"
+                           class="flex cursor-pointer items-start gap-3">
+
+                        {{ form.is_active }}
+
+                        <span class="min-w-0">
+                            <span class="block text-sm font-medium app-text">
+                                Counter is active
+                            </span>
+                            <span class="mt-1 block text-xs app-text-secondary">
+                                Inactive counters cannot receive new queue operations.
+                            </span>
+                        </span>
+
+                    </label>
+
+                    {% for error in form.is_active.errors %}
+                    <p class="mt-2 text-sm text-red-500">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- FORM ACTIONS -->
+            <div class="flex flex-col-reverse gap-3 border-t app-border pt-5 sm:flex-row sm:justify-end">
+
+                <a href="{% url 'counters:counter_list' %}?business={{ business.pk }}"
+                   class="btn-secondary inline-flex items-center justify-center gap-2">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="btn-primary inline-flex items-center justify-center gap-2">
+                    {% if counter %}
+                    <i class="bi bi-check-lg"></i>
+                    Save Changes
+                    {% else %}
+                    <i class="bi bi-plus-lg"></i>
+                    Create Counter
+                    {% endif %}
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+{% endblock %}

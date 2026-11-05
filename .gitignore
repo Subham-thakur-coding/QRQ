@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environment
+venv/
+.env
+.env.*
+
+# Keep example environment file
+!.env.example
+
+# Django
+db.sqlite3
+*.log
+staticfiles/
+media/
+
+# IDE
+.vscode/
+.idea/
+
+# Testing
+.coverage
+htmlcov/
+.pytest_cache/
+# Private customer documents
+private_documents/
+
+# Node dependencies
+node_modules/
+
+# Local pre-change backups
+_before_hr_role_backup/
+# Backup files
+*.backup
+*.bak
+*.old
+*~
+
+# Additional Python environments
+.venv/
+
+# All SQLite databases
+*.sqlite3
+*.sqlite3-journal
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini

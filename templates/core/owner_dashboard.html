@@ -1,0 +1,425 @@
+
+{% extends "base.html" %}
+
+{% block title %}Owner Dashboard | QRQ{% endblock %}
+
+{% block content %}
+
+<div class="mx-auto max-w-7xl space-y-7 px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- Page Heading -->
+    <section class="space-y-1">
+        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-500">
+            Owner Dashboard
+        </p>
+
+        <h1 class="text-2xl font-bold app-text sm:text-3xl">
+            Welcome, {{ user.username }}
+        </h1>
+
+        <p class="text-sm app-text-secondary">
+            Manage your business operations from one place.
+        </p>
+    </section>
+
+    <!-- Business Management -->
+    <section class="space-y-4">
+
+        <div>
+            <h2 class="text-lg font-semibold app-text">
+                Business Management
+            </h2>
+
+            <p class="mt-1 text-sm app-text-secondary">
+                Access your essential management tools.
+            </p>
+        </div>
+
+        <div class="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+
+            <!-- Business Profile -->
+            <a href="{% url 'core:business_profile' %}"
+               class="app-surface group block min-w-0 rounded-xl border app-border p-5 transition hover:border-teal-400">
+
+                <div class="flex items-center justify-between">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-500/10 text-teal-600">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="21" height="21"
+                             viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="M3 21h18"/>
+                            <path d="M5 21V7l8-4v18"/>
+                            <path d="M19 21V11l-6-4"/>
+                            <path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/>
+                        </svg>
+                    </div>
+
+                    <span class="text-sm app-text-secondary transition group-hover:text-teal-600">
+                        &rarr;
+                    </span>
+                </div>
+
+                <h3 class="mt-4 font-semibold app-text">
+                    Business Profile
+                </h3>
+
+                <p class="mt-1 text-sm leading-6 app-text-secondary">
+                    Manage business contact information, address,
+                    payment details and regional settings.
+                </p>
+
+                <p class="mt-4 text-sm font-medium text-teal-600">
+                    Manage Business Profile &rarr;
+                </p>
+            </a>
+
+            <!-- Analytics -->
+            <a href="{% url 'analytics:dashboard' %}"
+               class="app-surface group block min-w-0 rounded-xl border app-border p-5 transition hover:border-indigo-400">
+
+                <div class="flex items-center justify-between">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-500">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="21" height="21"
+                             viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="M3 3v18h18"/>
+                            <path d="m19 9-5 5-4-4-5 5"/>
+                        </svg>
+                    </div>
+
+                    <span class="text-sm app-text-secondary transition group-hover:text-indigo-500">
+                        &rarr;
+                    </span>
+                </div>
+
+                <h3 class="mt-4 font-semibold app-text">
+                    Business Analytics
+                </h3>
+
+                <p class="mt-1 text-sm leading-6 app-text-secondary">
+                    View business performance, visits, queue activity,
+                    department workload and approved revenue.
+                </p>
+
+                <p class="mt-4 text-sm font-medium text-indigo-500">
+                    View Analytics &rarr;
+                </p>
+            </a>
+
+            <!-- Escalations -->
+            <a href="{% url 'escalations:management_list' %}"
+               class="app-surface group block min-w-0 rounded-xl border app-border p-5 transition hover:border-amber-400">
+
+                <div class="flex items-center justify-between">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="21" height="21"
+                             viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="M12 9v4"/>
+                            <path d="M12 17h.01"/>
+                            <path d="M10.3 3.9 2.5 17.4A2 2 0 0 0 4.2 20h15.6a2 2 0 0 0 1.7-2.6L13.7 3.9a2 2 0 0 0-3.4 0Z"/>
+                        </svg>
+                    </div>
+
+                    <span class="text-sm app-text-secondary transition group-hover:text-amber-500">
+                        &rarr;
+                    </span>
+                </div>
+
+                <h3 class="mt-4 font-semibold app-text">
+                    Escalation Management
+                </h3>
+
+                <p class="mt-1 text-sm leading-6 app-text-secondary">
+                    Review customer complaints, assign staff,
+                    manage priorities and monitor resolution.
+                </p>
+
+                <p class="mt-4 text-sm font-medium text-amber-600">
+                    Manage Escalations &rarr;
+                </p>
+            </a>
+
+            <!-- Department Management -->
+            <a href="{% url 'departments:department_list' %}"
+               class="app-surface group block min-w-0 rounded-xl border app-border p-5 transition hover:border-cyan-400">
+
+                <div class="flex items-center justify-between">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-600">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="21" height="21"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="M3 21h18"/>
+                            <path d="M5 21V7l8-4v18"/>
+                            <path d="M19 21V11l-6-4"/>
+                            <path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/>
+                            <path d="M13 9v.01M13 12v.01M13 15v.01M17 14v.01M17 17v.01"/>
+                        </svg>
+                    </div>
+
+                    <span class="text-sm app-text-secondary transition group-hover:text-cyan-600">
+                        &rarr;
+                    </span>
+                </div>
+
+                <h3 class="mt-4 font-semibold app-text">
+                    Department Management
+                </h3>
+
+                <p class="mt-1 text-sm leading-6 app-text-secondary">
+                    Create and manage business departments, services,
+                    service fees and estimated durations.
+                </p>
+
+                <p class="mt-4 text-sm font-medium text-cyan-600">
+                    Manage Departments &rarr;
+                </p>
+            </a>
+
+            <!-- Counter Management -->
+            <a href="{% url 'counters:counter_list' %}"
+               class="app-surface group block min-w-0 rounded-xl border app-border p-5 transition hover:border-orange-400">
+
+                <div class="flex items-center justify-between">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-500/10 text-orange-600">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="21" height="21"
+                             viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="16" rx="2"/>
+                            <path d="M3 10h18"/>
+                            <path d="M8 15h3M15 15h2"/>
+                        </svg>
+                    </div>
+
+                    <span class="text-sm app-text-secondary transition group-hover:text-orange-600">
+                        &rarr;
+                    </span>
+                </div>
+
+                <h3 class="mt-4 font-semibold app-text">
+                    Counter Management
+                </h3>
+
+                <p class="mt-1 text-sm leading-6 app-text-secondary">
+                    Create and manage service counters, assign employees
+                    and control counter availability.
+                </p>
+
+                <p class="mt-4 text-sm font-medium text-orange-600">
+                    Manage Counters &rarr;
+                </p>
+            </a>
+
+            <!-- HR Management -->
+            <a href="{% url 'hr:employee_list' %}"
+               class="app-surface group block min-w-0 rounded-xl border app-border p-5 transition hover:border-emerald-400">
+
+                <div class="flex items-center justify-between">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="21" height="21"
+                             viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="10" cy="7" r="4"/>
+                            <path d="M20 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                    </div>
+
+                    <span class="text-sm app-text-secondary transition group-hover:text-emerald-600">
+                        &rarr;
+                    </span>
+                </div>
+
+                <h3 class="mt-4 font-semibold app-text">
+                    HR Management
+                </h3>
+
+                <p class="mt-1 text-sm leading-6 app-text-secondary">
+                    Manage employees, staff accounts, departments,
+                    employee status and workforce administration.
+                </p>
+
+                <p class="mt-4 text-sm font-medium text-emerald-600">
+                    Manage Employees &rarr;
+                </p>
+            </a>
+
+            <!-- Leave Management -->
+            <a href="{% url 'hr:leave_management' %}"
+               class="app-surface group block min-w-0 rounded-xl border app-border p-5 transition hover:border-purple-400">
+
+                <div class="flex items-center justify-between">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-500/10 text-purple-600">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="21" height="21"
+                             viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="17" rx="2"/>
+                            <path d="M16 2v4M8 2v4M3 10h18"/>
+                            <path d="m9 16 2 2 4-4"/>
+                        </svg>
+                    </div>
+
+                    <span class="text-sm app-text-secondary transition group-hover:text-purple-600">
+                        &rarr;
+                    </span>
+                </div>
+
+                <h3 class="mt-4 font-semibold app-text">
+                    Leave Management
+                </h3>
+
+                <p class="mt-1 text-sm leading-6 app-text-secondary">
+                    Monitor employee leave applications, approve or reject
+                    requests and review workforce leave records.
+                </p>
+
+                <p class="mt-4 text-sm font-medium text-purple-600">
+                    Review Leave Requests &rarr;
+                </p>
+            </a>
+
+            <!-- Attendance Management -->
+            <a href="{% url 'staff:attendance_management' %}"
+               class="app-surface group block min-w-0 rounded-xl border app-border p-5 transition hover:border-sky-400">
+
+                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         width="21" height="21"
+                         viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="17" rx="2"/>
+                        <path d="M16 2v4M8 2v4M3 10h18"/>
+                        <path d="m9 16 2 2 4-4"/>
+                    </svg>
+                </div>
+
+                <h3 class="mt-4 font-semibold app-text">
+                    Attendance Management
+                </h3>
+
+                <p class="mt-1 text-sm leading-6 app-text-secondary">
+                    Review employee attendance, add missing records,
+                    correct check-in and check-out times.
+                </p>
+
+                <p class="mt-4 text-sm font-medium text-sky-600">
+                    Manage Attendance &rarr;
+                </p>
+            </a>
+
+            <!-- User & Access Management -->
+            <a href="{% url 'core:owner_account_management' %}"
+               class="app-surface group block min-w-0 rounded-xl border app-border p-5 transition hover:border-violet-400">
+
+                <div class="flex items-center justify-between">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-violet-500/10 text-violet-600">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="21" height="21"
+                             viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="10" cy="7" r="4"/>
+                            <path d="M19 8v6"/>
+                            <path d="M16 11h6"/>
+                        </svg>
+                    </div>
+
+                    <span class="text-sm app-text-secondary transition group-hover:text-violet-600">
+                        &rarr;
+                    </span>
+                </div>
+
+                <h3 class="mt-4 font-semibold app-text">
+                    User & Access Management
+                </h3>
+
+                <p class="mt-1 text-sm leading-6 app-text-secondary">
+                    Create Admin and HR accounts and manage business-level access.
+                </p>
+
+                <p class="mt-4 text-sm font-medium text-violet-600">
+                    Manage Accounts &rarr;
+                </p>
+            </a>
+
+            <!-- Payroll Management -->
+            <a href="{% url 'hr:payroll_management' %}"
+               class="app-surface group block min-w-0 rounded-xl border app-border p-5 transition hover:border-indigo-400">
+
+                <div class="flex items-center justify-between">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="21" height="21"
+                             viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <rect x="3" y="5" width="18" height="14" rx="2"/>
+                            <path d="M3 10h18"/>
+                            <path d="M7 15h3"/>
+                            <path d="M16 15h1"/>
+                        </svg>
+                    </div>
+
+                    <span class="text-sm app-text-secondary transition group-hover:text-indigo-600">
+                        &rarr;
+                    </span>
+                </div>
+
+                <h3 class="mt-4 font-semibold app-text">
+                    Payroll Management
+                </h3>
+
+                <p class="mt-1 text-sm leading-6 app-text-secondary">
+                    Generate monthly payroll, recalculate Draft records,
+                    review salary calculations and manage payroll status.
+                </p>
+
+                <p class="mt-4 text-sm font-medium text-indigo-600">
+                    Manage Payroll &rarr;
+                </p>
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

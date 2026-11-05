@@ -1,0 +1,232 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Payroll History | QRQ{% endblock %}
+
+{% block content %}
+
+<div class="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- PAGE HEADER -->
+    <section class="space-y-3">
+
+        <a href="{% url 'core:dashboard' %}"
+           class="inline-flex items-center gap-2 text-sm font-medium app-text-secondary hover:underline">
+            <i class="bi bi-arrow-left"></i>
+            Back to Dashboard
+        </a>
+
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                Employee Account
+            </p>
+
+            <h1 class="mt-1 text-2xl font-semibold app-text sm:text-3xl">
+                My Payroll History
+            </h1>
+
+            <p class="mt-2 text-sm app-text-secondary">
+                View your monthly salary, attendance summary and payment status.
+            </p>
+        </div>
+
+    </section>
+
+    <!-- PAYROLL RECORDS -->
+    <section class="app-surface overflow-hidden rounded-xl">
+
+        <div class="border-b app-border p-5 sm:p-6">
+            <h2 class="font-semibold app-text">
+                Monthly Salary Records
+            </h2>
+
+            <p class="mt-1 text-sm app-text-secondary">
+                Your generated payroll records and monthly attendance details.
+            </p>
+        </div>
+
+        {% if payroll_records %}
+
+        <div class="table-container rounded-none border-0">
+            <table class="w-full min-w-[900px] text-left text-sm">
+
+                <thead>
+                    <tr class="border-b app-border app-text-secondary">
+                        <th class="whitespace-nowrap px-4 py-4 font-semibold">Period</th>
+                        <th class="whitespace-nowrap px-4 py-4 font-semibold">Working Days</th>
+                        <th class="whitespace-nowrap px-4 py-4 font-semibold">Present</th>
+                        <th class="whitespace-nowrap px-4 py-4 font-semibold">Paid Leave</th>
+                        <th class="whitespace-nowrap px-4 py-4 font-semibold">Unpaid Leave</th>
+                        <th class="whitespace-nowrap px-4 py-4 font-semibold">Absent</th>
+                        <th class="whitespace-nowrap px-4 py-4 font-semibold">Deductions</th>
+                        <th class="whitespace-nowrap px-4 py-4 font-semibold">Net Salary</th>
+                        <th class="whitespace-nowrap px-4 py-4 font-semibold">Status</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y app-border">
+
+                    {% for payroll in payroll_records %}
+
+                    <tr class="transition hover:bg-black/[0.02] dark:hover:bg-white/[0.02]">
+
+                        <td class="whitespace-nowrap px-4 py-4 font-semibold app-text">
+                            {{ payroll.month|stringformat:"02d" }}/{{ payroll.year }}
+                        </td>
+
+                        <td class="whitespace-nowrap px-4 py-4 app-text">
+                            {{ payroll.scheduled_working_days }}
+                            <span class="app-text-secondary">
+                                / {{ payroll.monthly_working_days }}
+                            </span>
+                        </td>
+
+                        <td class="whitespace-nowrap px-4 py-4 app-text">
+                            {{ payroll.present_days }}
+                        </td>
+
+                        <td class="whitespace-nowrap px-4 py-4 app-text">
+                            {{ payroll.paid_leave_days }}
+                        </td>
+
+                        <td class="whitespace-nowrap px-4 py-4 app-text">
+                            {{ payroll.unpaid_leave_days }}
+                        </td>
+
+                        <td class="whitespace-nowrap px-4 py-4 app-text">
+                            {{ payroll.absent_days }}
+                        </td>
+
+                        <td class="whitespace-nowrap px-4 py-4 app-text-secondary">
+                            {{ payroll.business.currency }}
+                            {{ payroll.total_deductions|floatformat:2 }}
+                        </td>
+
+                        <td class="whitespace-nowrap px-4 py-4 font-semibold app-text">
+                            {{ payroll.business.currency }}
+                            {{ payroll.net_salary|floatformat:2 }}
+                        </td>
+
+                        <td class="whitespace-nowrap px-4 py-4">
+
+                            {% if payroll.status == "DRAFT" %}
+                            <span class="inline-flex items-center gap-1.5 rounded-md bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-600 dark:text-amber-400">
+                                <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                                Draft
+                            </span>
+
+                            {% elif payroll.status == "APPROVED" %}
+                            <span class="inline-flex items-center gap-1.5 rounded-md bg-blue-500/10 px-2.5 py-1 text-xs font-medium text-blue-600 dark:text-blue-400">
+                                <span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span>
+                                Approved
+                            </span>
+
+                            {% else %}
+                            <span class="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                                Paid
+                            </span>
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+        </div>
+
+        {% else %}
+
+        <!-- EMPTY STATE -->
+        <div class="px-5 py-14 text-center sm:py-16">
+
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                <i class="bi bi-receipt text-2xl"></i>
+            </div>
+
+            <h3 class="mt-4 font-semibold app-text">
+                No Payroll Records Available
+            </h3>
+
+            <p class="mx-auto mt-2 max-w-md text-sm app-text-secondary">
+                Your monthly payroll records will appear here after management generates them.
+            </p>
+
+            <a href="{% url 'core:dashboard' %}"
+               class="btn-secondary mt-5 inline-flex items-center justify-center gap-2">
+                <i class="bi bi-arrow-left"></i>
+                Return to Dashboard
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- PAYROLL STATUS INFORMATION -->
+    <section class="app-surface space-y-4 rounded-xl p-5 sm:p-6">
+
+        <div>
+            <h2 class="font-semibold app-text">
+                Understanding Payroll Status
+            </h2>
+            <p class="mt-1 text-sm app-text-secondary">
+                What each status means for your monthly salary record.
+            </p>
+        </div>
+
+        <div class="space-y-4">
+
+            <div class="flex items-start gap-3">
+                <span class="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-600 dark:text-amber-400">
+                    <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                    Draft
+                </span>
+
+                <p class="text-sm app-text-secondary">
+                    Payroll has been generated but is not yet approved.
+                </p>
+            </div>
+
+            <div class="flex items-start gap-3">
+                <span class="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-blue-500/10 px-2.5 py-1 text-xs font-medium text-blue-600 dark:text-blue-400">
+                    <span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span>
+                    Approved
+                </span>
+
+                <p class="text-sm app-text-secondary">
+                    Management has reviewed and approved the payroll.
+                </p>
+            </div>
+
+            <div class="flex items-start gap-3">
+                <span class="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                    Paid
+                </span>
+
+                <p class="text-sm app-text-secondary">
+                    Management has recorded the payroll as paid.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- FOOTNOTE -->
+    <p class="flex items-start gap-2 text-xs leading-relaxed app-text-secondary">
+        <i class="bi bi-info-circle mt-0.5 shrink-0"></i>
+        <span>
+            Salary and attendance figures are based on the generated payroll record. Contact your HR administrator if you notice any discrepancy.
+        </span>
+    </p>
+
+</div>
+
+{% endblock %}

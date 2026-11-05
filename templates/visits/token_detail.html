@@ -1,0 +1,409 @@
+
+{% extends "base.html" %}
+
+{% block title %}Your Queue Token | QRQ{% endblock %}
+
+{% block content %}
+
+<div class="mx-auto w-full max-w-3xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- Registration Confirmation -->
+    <section class="app-surface overflow-hidden rounded-xl border app-border">
+
+        <div class="p-5 text-center sm:p-8">
+
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="30" height="30"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="2.2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="m5 12 4 4L19 6"/>
+                </svg>
+
+            </div>
+
+            <p class="mt-4 text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                Registration Successful
+            </p>
+
+            <h1 class="mt-2 text-2xl font-bold app-text sm:text-3xl">
+                Your Queue Token
+            </h1>
+
+            <p class="mt-2 text-sm app-text-secondary">
+                Your visit has been registered successfully.
+            </p>
+
+            <!-- Token Number -->
+            <div class="my-7 rounded-xl border border-indigo-500/20 bg-indigo-500/5 px-4 py-7 sm:py-9">
+
+                <p class="text-xs font-semibold uppercase tracking-wider app-text-secondary">
+                    Your Token Number
+                </p>
+
+                <p class="mt-3 break-words text-4xl font-extrabold tracking-wider text-indigo-600 dark:text-indigo-400 sm:text-5xl">
+                    {{ ticket.display_token }}
+                </p>
+
+            </div>
+
+            <!-- Visit Information -->
+            <div class="grid grid-cols-1 gap-3 text-left sm:grid-cols-2">
+
+                <div class="app-muted min-w-0 rounded-lg p-4">
+
+                    <p class="text-xs font-medium app-text-secondary">
+                        Department
+                    </p>
+
+                    <p class="mt-2 break-words font-semibold app-text">
+                        {{ visit.department.name }}
+                    </p>
+
+                </div>
+
+                <div class="app-muted min-w-0 rounded-lg p-4">
+
+                    <p class="text-xs font-medium app-text-secondary">
+                        Selected Service
+                    </p>
+
+                    <p class="mt-2 break-words font-semibold app-text">
+                        {{ visit.service.name }}
+                    </p>
+
+                </div>
+
+                <div class="app-muted rounded-lg p-4">
+
+                    <p class="text-xs font-medium app-text-secondary">
+                        Initial Queue Position
+                    </p>
+
+                    <p class="mt-2 text-xl font-bold app-text">
+                        {{ position }}
+                    </p>
+
+                </div>
+
+                <div class="app-muted rounded-lg p-4">
+
+                    <p class="text-xs font-medium app-text-secondary">
+                        Current Status
+                    </p>
+
+                    <p class="mt-2 font-semibold text-emerald-600 dark:text-emerald-400">
+                        {{ ticket.get_status_display }}
+                    </p>
+
+                </div>
+
+            </div>
+
+            {% if ticket.counter %}
+
+            <div class="mt-4 rounded-lg border app-border p-4 text-left">
+
+                <p class="text-xs font-medium app-text-secondary">
+                    Assigned Counter
+                </p>
+
+                <p class="mt-1 font-semibold app-text">
+                    {{ ticket.counter.name }}
+                </p>
+
+            </div>
+
+            {% endif %}
+
+            <p class="mt-6 text-sm app-text-secondary">
+                Keep your token available. You can monitor your queue status below.
+            </p>
+
+            <a href="{% url 'core:dashboard' %}"
+               class="btn-primary mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold sm:w-auto">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="17" height="17"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="m3 10 9-7 9 7"/>
+                    <path d="M5 9v12h14V9"/>
+                    <path d="M9 21v-8h6v8"/>
+                </svg>
+
+                Return to Dashboard
+
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- Live Queue Tracking -->
+    <section class="app-surface overflow-hidden rounded-xl border app-border">
+
+        <!-- Header -->
+        <div class="flex flex-col justify-between gap-3 border-b app-border p-5 sm:flex-row sm:items-center sm:p-6">
+
+            <div>
+                <h2 class="text-lg font-bold app-text sm:text-xl">
+                    Live Queue Tracking
+                </h2>
+
+                <p class="mt-1 text-sm app-text-secondary">
+                    Queue information updates automatically.
+                </p>
+            </div>
+
+            <span id="connection-status"
+                  role="status"
+                  aria-live="polite"
+                  class="inline-flex w-fit items-center gap-2 rounded-full bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
+
+                <span class="h-2 w-2 rounded-full bg-amber-500"></span>
+                Connecting...
+
+            </span>
+
+        </div>
+
+        <div class="space-y-5 p-5 sm:p-6">
+
+            <!-- Live Statistics -->
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+
+                <!-- Your Position -->
+                <div class="app-muted rounded-xl p-4 sm:p-5">
+
+                    <p class="text-xs font-medium app-text-secondary">
+                        Your Position
+                    </p>
+
+                    <p id="live-position"
+                       class="mt-2 text-2xl font-bold app-text tabular-nums sm:text-3xl">
+                        --
+                    </p>
+
+                </div>
+
+                <!-- Currently Serving -->
+                <div class="app-muted rounded-xl p-4 sm:p-5">
+
+                    <p class="text-xs font-medium app-text-secondary">
+                        Current Serving
+                    </p>
+
+                    <p id="live-serving"
+                       class="mt-2 break-words text-xl font-bold text-indigo-600 dark:text-indigo-400 sm:text-2xl">
+                        --
+                    </p>
+
+                </div>
+
+                <!-- Waiting Customers -->
+                <div class="app-muted rounded-xl p-4 sm:p-5">
+
+                    <p class="text-xs font-medium app-text-secondary">
+                        Waiting Customers
+                    </p>
+
+                    <p id="live-waiting"
+                       class="mt-2 text-2xl font-bold app-text tabular-nums sm:text-3xl">
+                        --
+                    </p>
+
+                </div>
+
+                <!-- Estimated Wait -->
+                <div class="app-muted rounded-xl p-4 sm:p-5">
+
+                    <p class="text-xs font-medium app-text-secondary">
+                        Estimated Wait
+                    </p>
+
+                    <p id="live-wait"
+                       class="mt-2 text-xl font-bold app-text sm:text-2xl">
+                        --
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- Queue Status -->
+            <div class="rounded-xl border app-border p-4 sm:p-5">
+
+                <div>
+
+                    <p class="text-xs font-medium app-text-secondary">
+                        Queue Status
+                    </p>
+
+                    <p id="live-status"
+                       aria-live="polite"
+                       class="mt-2 font-semibold text-emerald-600 dark:text-emerald-400">
+                        Waiting for updates...
+                    </p>
+
+                </div>
+
+                <div class="mt-4 border-t app-border pt-4">
+
+                    <p class="text-xs font-medium app-text-secondary">
+                        Assigned Counter
+                    </p>
+
+                    <p id="live-counter"
+                       class="mt-1 font-semibold app-text">
+                        Not assigned yet
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- Service Information -->
+            <p id="live-service"
+               class="text-xs app-text-secondary">
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- Footer Note -->
+    <p class="pb-2 text-center text-xs app-text-secondary">
+        Keep this page open to receive live queue updates.
+    </p>
+
+</div>
+
+<!-- Live Queue WebSocket -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const visitId = "{{ visit.visit_id|escapejs }}";
+
+    const protocol = window.location.protocol === "https:"
+        ? "wss:"
+        : "ws:";
+
+    const socket = new WebSocket(
+        `${protocol}//${window.location.host}/ws/queue/${visitId}/`
+    );
+
+    const statusElement = document.getElementById("connection-status");
+
+    function updateConnectionStatus(message, type) {
+
+        const styles = {
+            connected: {
+                wrapper: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+                dot: "bg-emerald-500"
+            },
+            disconnected: {
+                wrapper: "bg-red-500/10 text-red-700 dark:text-red-400",
+                dot: "bg-red-500"
+            },
+            connecting: {
+                wrapper: "bg-amber-500/10 text-amber-700 dark:text-amber-400",
+                dot: "bg-amber-500"
+            }
+        };
+
+        const selected = styles[type] || styles.connecting;
+
+        statusElement.className =
+            "inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold " +
+            selected.wrapper;
+
+        statusElement.replaceChildren();
+
+        const dot = document.createElement("span");
+        dot.className = "h-2 w-2 rounded-full " + selected.dot;
+
+        const label = document.createElement("span");
+        label.textContent = message;
+
+        statusElement.append(dot, label);
+    }
+
+
+    function setText(id, value, fallback = "--") {
+
+        const element = document.getElementById(id);
+
+        element.textContent =
+            value === null || value === undefined || value === ""
+                ? fallback
+                : value;
+    }
+
+
+    socket.onopen = function () {
+        updateConnectionStatus("Live Connected", "connected");
+    };
+
+
+    socket.onmessage = function (event) {
+
+        try {
+
+            const data = JSON.parse(event.data);
+
+            setText("live-position", data.position);
+            setText("live-serving", data.current_serving);
+            setText("live-waiting", data.waiting_count);
+
+            setText(
+                "live-wait",
+                data.is_completed
+                    ? "—"
+                    : data.estimated_wait !== null &&
+                      data.estimated_wait !== undefined
+                        ? `${data.estimated_wait} min`
+                        : "--"
+            );
+
+            setText("live-status", data.status_display, "Unknown");
+            setText("live-counter", data.counter, "Not assigned yet");
+
+            setText(
+                "live-service",
+                data.department && data.service
+                    ? `${data.department} · ${data.service}`
+                    : ""
+            );
+
+            if (data.is_completed) {
+                socket.close();
+            }
+
+        } catch (error) {
+            console.error("Queue update error:", error);
+        }
+
+    };
+
+
+    socket.onclose = function () {
+        updateConnectionStatus("Disconnected", "disconnected");
+    };
+
+
+    socket.onerror = function () {
+        updateConnectionStatus("Connection error", "disconnected");
+    };
+
+});
+</script>
+
+{% endblock %}
