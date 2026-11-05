@@ -36,7 +36,15 @@ if not DEBUG:
 
 ALLOWED_HOSTS = env.list(
     "DJANGO_ALLOWED_HOSTS",
-    default=["localhost", "127.0.0.1"] # type: ignore
+    default=["localhost", "127.0.0.1"], # type: ignore
+)
+
+CSRF_TRUSTED_ORIGINS = env.list(
+    "CSRF_TRUSTED_ORIGINS",
+    default=[
+        "http://localhost",
+        "http://127.0.0.1",
+    ], # type: ignore
 )
 
 
@@ -107,8 +115,12 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 DATABASES = {
-    "default": env.db()
+    "default": env.db(),
 }
+
+# Database connection management
+DATABASES["default"]["CONN_MAX_AGE"] = 60 if DEBUG else 0
+DATABASES["default"]["CONN_HEALTH_CHECKS"] = True
 
 
 # Password validation
@@ -181,16 +193,26 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 ASGI_APPLICATION = "config.asgi.application"
 
-
-ASGI_APPLICATION = "config.asgi.application"
-
 # Local development only.
 # For production with multiple server workers, use a shared Redis channel layer.
-CHANNEL_LAYERS = {
-    "default": {
-        "BACKEND": "channels.layers.InMemoryChannelLayer",
-    },
-}
+# Django Channels configuration
+if DEBUG:
+    CHANNEL_LAYERS = {
+        "default": {
+            "BACKEND": "channels.layers.InMemoryChannelLayer",
+        },
+    }
+else:
+    REDIS_URL = env("REDIS_URL")
+
+    CHANNEL_LAYERS = {
+        "default": {
+            "BACKEND": "channels_redis.core.RedisChannelLayer",
+            "CONFIG": {
+                "hosts": [REDIS_URL],
+            },
+        },
+    }
 
 
 # Password reset email configuration (local development)

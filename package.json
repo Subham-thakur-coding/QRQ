@@ -5,5 +5,9 @@
   "scripts": {
     "css:build": "npx @tailwindcss/cli -i ./assets/tailwind/input.css -o ./static/dist/output.css",
     "css:watch": "npx @tailwindcss/cli -i ./assets/tailwind/input.css -o ./static/dist/output.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.4",
+    "tailwindcss": "^4.3.4"
   }
 }
