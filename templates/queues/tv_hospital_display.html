@@ -1,0 +1,497 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ business.name }} | QRQ Live Queue</title>
+
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #080d1a;
+            --surface: #111a2b;
+            --surface-2: #172238;
+            --border: #26344b;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #818cf8;
+            --green: #34d399;
+            --yellow: #fbbf24;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 22px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 22px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .brand img {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: clamp(20px, 2vw, 30px);
+        }
+
+        .brand p {
+            margin: 5px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .connection {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .connection-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--yellow);
+        }
+
+        .connection.connected .connection-dot {
+            background: var(--green);
+            box-shadow: 0 0 10px var(--green);
+        }
+
+        .clock {
+            font-size: 20px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        button {
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--surface-2);
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .summary h2 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .summary span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .department-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .department-card {
+            min-height: 205px;
+            padding: 17px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            background: var(--surface);
+        }
+
+        .department-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .department-name {
+            margin: 0;
+            font-size: clamp(15px, 1.4vw, 20px);
+            font-weight: 700;
+        }
+
+        .department-code {
+            display: inline-block;
+            margin-top: 5px;
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        .waiting {
+            flex-shrink: 0;
+            padding: 6px 9px;
+            border-radius: 8px;
+            background: #2a2417;
+            color: var(--yellow);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .counter-list {
+            display: grid;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .counter-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 10px;
+            border-radius: 8px;
+            background: var(--surface-2);
+        }
+
+        .counter-name {
+            min-width: 0;
+            color: #cbd5e1;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .token {
+            flex-shrink: 0;
+            color: var(--green);
+            font-size: clamp(17px, 1.8vw, 25px);
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .empty {
+            padding: 15px 4px;
+            color: var(--muted);
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 13px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .footer strong { color: var(--text); }
+
+        @media (max-width: 900px) {
+            .department-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 560px) {
+            body { padding: 13px; }
+
+            .header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .header-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .department-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .department-card { min-height: 150px; }
+
+            .footer { flex-direction: column; }
+        }
+    </style>
+</head>
+
+<body>
+    <main id="hospital-tv" data-business="{{ business.slug }}">
+
+        <header class="header">
+            <div class="brand">
+                <img src="{% static 'images/qrq-mark.svg' %}" alt="QRQ">
+                <div>
+                    <h1>{{ business.name }}</h1>
+                    <p>Hospital-wide Live Queue Display</p>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <div class="connection" id="connection">
+                    <span class="connection-dot"></span>
+                    <span id="connection-text">Connecting...</span>
+                </div>
+
+                <div class="clock" id="clock">--:--:--</div>
+
+                <button type="button" id="fullscreen-btn">
+                    Fullscreen
+                </button>
+            </div>
+        </header>
+
+        <section class="summary">
+            <h2>Department Queue Status</h2>
+            <span id="updated-at">Waiting for live data...</span>
+        </section>
+
+        <section class="department-grid" id="department-grid">
+            {% for department in departments %}
+                <article class="department-card">
+                    <div class="department-heading">
+                        <div>
+                            <h3 class="department-name">
+                                {{ department.name }}
+                            </h3>
+                            <span class="department-code">
+                                {{ department.code }}
+                            </span>
+                        </div>
+                        <span class="waiting">Waiting: --</span>
+                    </div>
+
+                    <div class="empty">Connecting to live queue...</div>
+                </article>
+            {% empty %}
+                <article class="department-card">
+                    No active departments configured.
+                </article>
+            {% endfor %}
+        </section>
+
+        <footer class="footer">
+            <span>Please wait for your token to be called.</span>
+            <span>Powered by <strong>QRQ</strong> · Developed by NetVibe</span>
+        </footer>
+
+    </main>
+
+    <script>
+        const root = document.getElementById("hospital-tv");
+        const business = root.dataset.business;
+
+        const grid = document.getElementById("department-grid");
+        const connection = document.getElementById("connection");
+        const connectionText = document.getElementById("connection-text");
+        const updatedAt = document.getElementById("updated-at");
+
+        let reconnectDelay = 1000;
+        let reconnectTimer = null;
+
+        function updateClock() {
+            document.getElementById("clock").textContent =
+                new Date().toLocaleTimeString("en-IN");
+        }
+
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        function setConnection(isConnected, message) {
+            connection.classList.toggle("connected", isConnected);
+            connectionText.textContent = message;
+        }
+
+        function createElement(tag, className, content) {
+            const element = document.createElement(tag);
+            element.className = className;
+
+            if (content !== undefined) {
+                element.textContent = content;
+            }
+
+            return element;
+        }
+
+        function renderDepartments(departments) {
+            grid.replaceChildren();
+
+            departments.forEach(department => {
+                const card = createElement("article", "department-card");
+
+                const heading = createElement(
+                    "div",
+                    "department-heading"
+                );
+
+                const identity = document.createElement("div");
+
+                identity.appendChild(
+                    createElement(
+                        "h3",
+                        "department-name",
+                        department.name
+                    )
+                );
+
+                identity.appendChild(
+                    createElement(
+                        "span",
+                        "department-code",
+                        department.code
+                    )
+                );
+
+                heading.appendChild(identity);
+
+                heading.appendChild(
+                    createElement(
+                        "span",
+                        "waiting",
+                        `Waiting: ${department.waiting_count}`
+                    )
+                );
+
+                card.appendChild(heading);
+
+                const counterList = createElement("div", "counter-list");
+
+                if (!department.counters.length) {
+                    counterList.appendChild(
+                        createElement(
+                            "div",
+                            "empty",
+                            "No active counters available"
+                        )
+                    );
+                } else {
+                    department.counters.forEach(counter => {
+                        const row = createElement("div", "counter-row");
+
+                        row.appendChild(
+                            createElement(
+                                "span",
+                                "counter-name",
+                                counter.name
+                            )
+                        );
+
+                        row.appendChild(
+                            createElement(
+                                "span",
+                                "token",
+                                counter.token || "—"
+                            )
+                        );
+
+                        counterList.appendChild(row);
+                    });
+                }
+
+                card.appendChild(counterList);
+                grid.appendChild(card);
+            });
+        }
+
+        function connectSocket() {
+            clearTimeout(reconnectTimer);
+
+            const protocol =
+                window.location.protocol === "https:" ? "wss:" : "ws:";
+
+            const socketUrl =
+                `${protocol}//${window.location.host}` +
+                `/ws/tv/queue/${encodeURIComponent(business)}/all/`;
+
+            const socket = new WebSocket(socketUrl);
+
+            socket.onopen = function () {
+                reconnectDelay = 1000;
+                setConnection(true, "Live");
+            };
+
+            socket.onmessage = function (event) {
+                try {
+                    const data = JSON.parse(event.data);
+
+                    if (Array.isArray(data.departments)) {
+                        renderDepartments(data.departments);
+                    }
+
+                    if (data.updated_at) {
+                        updatedAt.textContent =
+                            `Last updated: ${data.updated_at}`;
+                    }
+                } catch (error) {
+                    console.error("Invalid queue update:", error);
+                }
+            };
+
+            socket.onclose = function () {
+                setConnection(false, "Reconnecting...");
+                scheduleReconnect();
+            };
+
+            socket.onerror = function () {
+                setConnection(false, "Connection issue");
+                socket.close();
+            };
+        }
+
+        function scheduleReconnect() {
+            reconnectTimer = setTimeout(() => {
+                connectSocket();
+            }, reconnectDelay);
+
+            reconnectDelay = Math.min(reconnectDelay * 2, 15000);
+        }
+
+        document.getElementById("fullscreen-btn")
+            .addEventListener("click", function () {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen()
+                        .catch(error => console.error(error));
+                } else {
+                    document.exitFullscreen();
+                }
+            });
+
+        connectSocket();
+    </script>
+</body>
+</html>

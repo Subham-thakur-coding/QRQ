@@ -14,4 +14,10 @@ urlpatterns = [
         views.tv_display,
         name="tv_display",
     ),
+
+    path(
+        "queue/display/<slug:business_slug>/all/",
+        views.tv_hospital_display,
+        name="tv_hospital_display",
+    ),
 ]

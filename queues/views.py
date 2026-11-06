@@ -243,3 +243,25 @@ def tv_display(request, business_slug, department_id):
             "department": department,
         },
     )
+
+
+def tv_hospital_display(request, business_slug):
+    business = get_object_or_404(
+        Business,
+        slug=business_slug,
+        is_active=True,
+    )
+
+    departments = Department.objects.filter(
+        business=business,
+        is_active=True,
+    ).order_by("name")
+
+    return render(
+        request,
+        "queues/tv_hospital_display.html",
+        {
+            "business": business,
+            "departments": departments,
+        },
+    )
