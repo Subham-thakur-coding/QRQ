@@ -3,7 +3,7 @@ from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 
 from counters.models import Counter
-
+from queues.realtime import get_queue_group_name
 
 class StaffQueueConsumer(AsyncJsonWebsocketConsumer):
 
@@ -33,10 +33,10 @@ class StaffQueueConsumer(AsyncJsonWebsocketConsumer):
             await self.close(code=4404)
             return
 
-        self.group_name = (
-            f"queue_{counter_data['business_id']}_"
-            f"{counter_data['department_id']}_"
-            f"{counter_data['queue_date']}"
+        self.group_name = get_queue_group_name(
+            counter_data["business_id"],
+            counter_data["department_id"],
+            counter_data["queue_date"],
         )
 
         await self.channel_layer.group_add(

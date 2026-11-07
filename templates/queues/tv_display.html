@@ -760,12 +760,13 @@
 
 </div>
 
+
+
 <script>
 (() => {
     "use strict";
 
     const display = document.getElementById("tv-display");
-
     if (!display) return;
 
     const business = display.dataset.business;
@@ -781,10 +782,21 @@
     const fullscreenButton = document.getElementById("fullscreen-button");
     const clockElement = document.getElementById("clock");
 
+    const snapshotUrl =
+        "{% url 'queues:tv_snapshot' business.slug department.id %}";
+
+    const MAX_RECONNECT_DELAY = 15000;
+    const CONNECTION_TIMEOUT = 8000;
+    const POLLING_INTERVAL = 5000;
+
     let socket = null;
     let reconnectDelay = 2000;
     let reconnectTimer = null;
+    let connectionTimer = null;
+    let pollingTimer = null;
+    let snapshotInFlight = false;
     let manuallyClosed = false;
+    let connected = false;
 
     function createElement(tag, className, text) {
         const element = document.createElement(tag);
@@ -794,11 +806,14 @@
     }
 
     function showConnectionStatus(message, color) {
+        if (!statusElement) return;
         statusElement.textContent = message;
         statusElement.style.color = color;
     }
 
     function updateClock() {
+        if (!clockElement) return;
+
         clockElement.textContent = new Intl.DateTimeFormat(
             undefined,
             {
@@ -817,6 +832,7 @@
     }
 
     function updateDisplay(data) {
+        if (!data || typeof data !== "object") return;
 
         waitingElement.textContent = data.waiting_count ?? 0;
 
@@ -833,16 +849,12 @@
         activeCounterElement.textContent = activeCounters.length;
 
         if (activeCounters.length === 0) {
-
             showEmpty(
                 currentElement,
                 "No customers are being called right now."
             );
-
         } else {
-
             activeCounters.forEach(counter => {
-
                 const card = createElement("article", "serving-card");
                 const top = createElement("div", "serving-card-top");
 
@@ -890,9 +902,7 @@
 
                 card.appendChild(status);
                 currentElement.appendChild(card);
-
             });
-
         }
 
         recentElement.replaceChildren();
@@ -904,13 +914,9 @@
         recentCountElement.textContent = recentItems.length;
 
         if (recentItems.length === 0) {
-
             showEmpty(recentElement, "No tokens called yet.");
-
         } else {
-
             recentItems.forEach(item => {
-
                 const card = createElement("article", "recent-card");
 
                 const token = createElement(
@@ -942,37 +948,123 @@
                 }
 
                 recentElement.appendChild(card);
-
             });
-
         }
 
         updatedElement.textContent = data.updated_at
             ? `Updated: ${data.updated_at}`
             : "Queue updated";
+    }
 
+    async function fetchSnapshot() {
+        if (
+            snapshotInFlight ||
+            manuallyClosed ||
+            !navigator.onLine
+        ) {
+            return;
+        }
+
+        snapshotInFlight = true;
+
+        try {
+            const response = await fetch(snapshotUrl, {
+                method: "GET",
+                credentials: "same-origin",
+                cache: "no-store",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(
+                    `Snapshot request failed: ${response.status}`
+                );
+            }
+
+            const data = await response.json();
+            updateDisplay(data);
+
+        } catch (error) {
+            console.error("TV snapshot error:", error);
+        } finally {
+            snapshotInFlight = false;
+        }
+    }
+
+    function startPolling() {
+        if (pollingTimer || manuallyClosed) return;
+
+        fetchSnapshot();
+
+        pollingTimer = setInterval(() => {
+            if (!connected) {
+                fetchSnapshot();
+            }
+        }, POLLING_INTERVAL);
+    }
+
+    function stopPolling() {
+        if (pollingTimer) {
+            clearInterval(pollingTimer);
+            pollingTimer = null;
+        }
+    }
+
+    function clearConnectionTimeout() {
+        if (connectionTimer) {
+            clearTimeout(connectionTimer);
+            connectionTimer = null;
+        }
     }
 
     function scheduleReconnect() {
-
         if (reconnectTimer || manuallyClosed) return;
 
         reconnectTimer = setTimeout(() => {
             reconnectTimer = null;
             connectSocket();
-
-            reconnectDelay = Math.min(
-                reconnectDelay * 1.5,
-                15000
-            );
-
         }, reconnectDelay);
 
+        reconnectDelay = Math.min(
+            reconnectDelay * 1.5,
+            MAX_RECONNECT_DELAY
+        );
+    }
+
+    function handleDisconnect() {
+        if (manuallyClosed) return;
+
+        connected = false;
+        clearConnectionTimeout();
+
+        showConnectionStatus(
+            navigator.onLine
+                ? "Reconnecting..."
+                : "Network Offline",
+            navigator.onLine ? "#fbbf24" : "#f87171"
+        );
+
+        startPolling();
+        scheduleReconnect();
     }
 
     function connectSocket() {
-
-        if (manuallyClosed) return;
+        if (
+            manuallyClosed ||
+            !navigator.onLine ||
+            connected ||
+            (
+                socket &&
+                (
+                    socket.readyState === WebSocket.CONNECTING ||
+                    socket.readyState === WebSocket.OPEN
+                )
+            )
+        ) {
+            return;
+        }
 
         const protocol = window.location.protocol === "https:"
             ? "wss:"
@@ -983,106 +1075,129 @@
             `/ws/tv/queue/${encodeURIComponent(business)}/${encodeURIComponent(department)}/`;
 
         try {
+            const currentSocket = new WebSocket(socketUrl);
+            socket = currentSocket;
 
-            socket = new WebSocket(socketUrl);
+            showConnectionStatus(
+                "Connecting...",
+                "#fbbf24"
+            );
 
-            socket.onopen = () => {
+            connectionTimer = setTimeout(() => {
+                if (
+                    currentSocket.readyState === WebSocket.CONNECTING
+                ) {
+                    currentSocket.close();
+                }
+            }, CONNECTION_TIMEOUT);
+
+            currentSocket.onopen = () => {
+                if (socket !== currentSocket) return;
+
+                clearConnectionTimeout();
+
+                connected = true;
+                reconnectDelay = 2000;
+
                 showConnectionStatus(
-                    "â— Live Connected",
+                    "Live Connected",
                     "#34d399"
                 );
 
-                reconnectDelay = 2000;
+                stopPolling();
+
+                // Refresh once after reconnecting.
+                fetchSnapshot();
             };
 
-            socket.onmessage = event => {
+            currentSocket.onmessage = event => {
+                if (socket !== currentSocket) return;
 
                 try {
                     updateDisplay(JSON.parse(event.data));
                 } catch (error) {
                     console.error("Invalid queue update:", error);
                 }
-
             };
 
-            socket.onclose = () => {
+            currentSocket.onclose = () => {
+                if (socket !== currentSocket) return;
 
-                showConnectionStatus(
-                    "â— Reconnecting...",
-                    "#fbbf24"
-                );
-
-                scheduleReconnect();
-
+                socket = null;
+                handleDisconnect();
             };
 
-            socket.onerror = () => {
+            currentSocket.onerror = () => {
+                if (socket !== currentSocket) return;
 
-                showConnectionStatus(
-                    "â— Connection Problem",
-                    "#f87171"
-                );
-
-                if (socket) socket.close();
-
+                currentSocket.close();
             };
 
         } catch (error) {
-
             console.error("WebSocket connection failed:", error);
-
-            showConnectionStatus(
-                "â— Connection Problem",
-                "#f87171"
-            );
-
-            scheduleReconnect();
-
+            handleDisconnect();
         }
-
     }
 
     fullscreenButton.addEventListener("click", async () => {
-
         try {
-
             if (!document.fullscreenElement) {
                 await display.requestFullscreen();
             } else {
                 await document.exitFullscreen();
             }
-
         } catch (error) {
             console.error("Fullscreen error:", error);
         }
-
     });
 
     document.addEventListener("fullscreenchange", () => {
-
         fullscreenButton.textContent = document.fullscreenElement
             ? "Exit Full Screen"
             : "Full Screen";
+    });
 
+    window.addEventListener("online", () => {
+        if (manuallyClosed) return;
+
+        showConnectionStatus("Reconnecting...", "#fbbf24");
+        connectSocket();
+    });
+
+    window.addEventListener("offline", () => {
+        connected = false;
+
+        showConnectionStatus(
+            "Network Offline",
+            "#f87171"
+        );
+
+        startPolling();
     });
 
     updateClock();
-    setInterval(updateClock, 1000);
+    const clockTimer = setInterval(updateClock, 1000);
 
     window.addEventListener("pagehide", () => {
-
         manuallyClosed = true;
+
+        clearConnectionTimeout();
+        clearInterval(clockTimer);
+        stopPolling();
 
         if (reconnectTimer) {
             clearTimeout(reconnectTimer);
         }
 
         if (socket) {
-            socket.close();
+            const oldSocket = socket;
+            socket = null;
+            oldSocket.close();
         }
-
     });
 
+    // Load current queue immediately, then establish WebSocket.
+    fetchSnapshot();
     connectSocket();
 
 })();

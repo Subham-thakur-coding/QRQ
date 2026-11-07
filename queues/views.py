@@ -5,6 +5,8 @@ from departments.models import Department
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.http import JsonResponse
+
 
 from accounts.decorators import role_required
 from counters.models import Counter
@@ -16,7 +18,11 @@ from queues.services import (
     start_service,
     complete_service,
 )
-
+from queues.snapshots import (
+    get_staff_queue_snapshot,
+    get_tv_queue_snapshot,
+    get_hospital_queue_snapshot,
+)
 
 @role_required("STAFF")
 def staff_queue(request):
@@ -220,6 +226,11 @@ def staff_queue(request):
         },
     )
 
+@role_required("STAFF")
+def staff_queue_snapshot(request):
+    snapshot = get_staff_queue_snapshot(request.user)
+
+    return JsonResponse(snapshot)
 
 def tv_display(request, business_slug, department_id):
     business = get_object_or_404(
@@ -244,6 +255,26 @@ def tv_display(request, business_slug, department_id):
         },
     )
 
+def tv_snapshot(request, business_slug, department_id):
+    business = get_object_or_404(
+        Business,
+        slug=business_slug,
+        is_active=True,
+    )
+
+    department = get_object_or_404(
+        Department,
+        pk=department_id,
+        business=business,
+        is_active=True,
+    )
+
+    snapshot = get_tv_queue_snapshot(
+        business.pk,
+        department.pk,
+    )
+
+    return JsonResponse(snapshot)
 
 def tv_hospital_display(request, business_slug):
     business = get_object_or_404(
@@ -265,3 +296,22 @@ def tv_hospital_display(request, business_slug):
             "departments": departments,
         },
     )
+
+def tv_hospital_snapshot(request, business_slug):
+    business = get_object_or_404(
+        Business,
+        slug=business_slug,
+        is_active=True,
+    )
+
+    departments = Department.objects.filter(
+        business=business,
+        is_active=True,
+    ).order_by("name")
+
+    snapshot = get_hospital_queue_snapshot(
+        business.pk,
+        list(departments.values_list("id", flat=True)),
+    )
+
+    return JsonResponse(snapshot)

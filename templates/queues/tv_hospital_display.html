@@ -313,24 +313,47 @@
     </main>
 
     <script>
+    (() => {
+        "use strict";
+
         const root = document.getElementById("hospital-tv");
+
+        if (!root) return;
+
         const business = root.dataset.business;
 
         const grid = document.getElementById("department-grid");
         const connection = document.getElementById("connection");
         const connectionText = document.getElementById("connection-text");
         const updatedAt = document.getElementById("updated-at");
+        const clock = document.getElementById("clock");
+        const fullscreenButton = document.getElementById("fullscreen-btn");
 
+        const snapshotUrl =
+            "{% url 'queues:tv_hospital_snapshot' business.slug %}";
+
+        const MAX_RECONNECT_DELAY = 15000;
+        const CONNECTION_TIMEOUT = 8000;
+        const POLLING_INTERVAL = 5000;
+
+        let socket = null;
         let reconnectDelay = 1000;
         let reconnectTimer = null;
+        let connectionTimer = null;
+        let pollingTimer = null;
+        let clockTimer = null;
+        let snapshotInFlight = false;
+        let manuallyClosed = false;
+        let connected = false;
 
         function updateClock() {
-            document.getElementById("clock").textContent =
-                new Date().toLocaleTimeString("en-IN");
+            if (clock) {
+                clock.textContent = new Date().toLocaleTimeString("en-IN");
+            }
         }
 
         updateClock();
-        setInterval(updateClock, 1000);
+        clockTimer = setInterval(updateClock, 1000);
 
         function setConnection(isConnected, message) {
             connection.classList.toggle("connected", isConnected);
@@ -341,7 +364,7 @@
             const element = document.createElement(tag);
             element.className = className;
 
-            if (content !== undefined) {
+            if (content !== undefined && content !== null) {
                 element.textContent = content;
             }
 
@@ -349,6 +372,8 @@
         }
 
         function renderDepartments(departments) {
+            if (!Array.isArray(departments)) return;
+
             grid.replaceChildren();
 
             departments.forEach(department => {
@@ -383,15 +408,18 @@
                     createElement(
                         "span",
                         "waiting",
-                        `Waiting: ${department.waiting_count}`
+                        `Waiting: ${department.waiting_count ?? 0}`
                     )
                 );
 
                 card.appendChild(heading);
 
                 const counterList = createElement("div", "counter-list");
+                const counters = Array.isArray(department.counters)
+                    ? department.counters
+                    : [];
 
-                if (!department.counters.length) {
+                if (!counters.length) {
                     counterList.appendChild(
                         createElement(
                             "div",
@@ -400,7 +428,7 @@
                         )
                     );
                 } else {
-                    department.counters.forEach(counter => {
+                    counters.forEach(counter => {
                         const row = createElement("div", "counter-row");
 
                         row.appendChild(
@@ -428,8 +456,139 @@
             });
         }
 
+        function applySnapshot(data) {
+            if (!data || !Array.isArray(data.departments)) {
+                return;
+            }
+
+            renderDepartments(data.departments);
+
+            if (data.updated_at) {
+                updatedAt.textContent = `Last updated: ${data.updated_at}`;
+            }
+        }
+
+        async function fetchSnapshot() {
+            if (
+                snapshotInFlight ||
+                manuallyClosed ||
+                !navigator.onLine
+            ) {
+                return;
+            }
+
+            snapshotInFlight = true;
+
+            try {
+                const response = await fetch(snapshotUrl, {
+                    method: "GET",
+                    credentials: "same-origin",
+                    cache: "no-store",
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(
+                        `Snapshot request failed: ${response.status}`
+                    );
+                }
+
+                const data = await response.json();
+                applySnapshot(data);
+
+            } catch (error) {
+                console.error("Hospital TV snapshot error:", error);
+
+            } finally {
+                snapshotInFlight = false;
+            }
+        }
+
+        function startPolling() {
+            if (pollingTimer || manuallyClosed || !navigator.onLine) {
+                return;
+            }
+
+            fetchSnapshot();
+
+            pollingTimer = setInterval(() => {
+                if (!connected && navigator.onLine) {
+                    fetchSnapshot();
+                }
+            }, POLLING_INTERVAL);
+        }
+
+        function stopPolling() {
+            if (pollingTimer) {
+                clearInterval(pollingTimer);
+                pollingTimer = null;
+            }
+        }
+
+        function clearConnectionTimeout() {
+            if (connectionTimer) {
+                clearTimeout(connectionTimer);
+                connectionTimer = null;
+            }
+        }
+
+        function scheduleReconnect() {
+            if (
+                manuallyClosed ||
+                !navigator.onLine ||
+                reconnectTimer
+            ) {
+                return;
+            }
+
+            reconnectTimer = setTimeout(() => {
+                reconnectTimer = null;
+                connectSocket();
+            }, reconnectDelay);
+
+            reconnectDelay = Math.min(
+                reconnectDelay * 2,
+                MAX_RECONNECT_DELAY
+            );
+        }
+
+        function handleDisconnect() {
+            if (manuallyClosed) return;
+
+            connected = false;
+
+            if (!navigator.onLine) {
+                setConnection(false, "Offline");
+                return;
+            }
+
+            setConnection(false, "HTTP Backup Active");
+
+            startPolling();
+            scheduleReconnect();
+        }
+
         function connectSocket() {
+            if (
+                manuallyClosed ||
+                !navigator.onLine ||
+                (
+                    socket &&
+                    (
+                        socket.readyState === WebSocket.CONNECTING ||
+                        socket.readyState === WebSocket.OPEN
+                    )
+                )
+            ) {
+                return;
+            }
+
             clearTimeout(reconnectTimer);
+            reconnectTimer = null;
+
+            clearConnectionTimeout();
 
             const protocol =
                 window.location.protocol === "https:" ? "wss:" : "ws:";
@@ -438,51 +597,74 @@
                 `${protocol}//${window.location.host}` +
                 `/ws/tv/queue/${encodeURIComponent(business)}/all/`;
 
-            const socket = new WebSocket(socketUrl);
+            setConnection(false, "Connecting...");
 
-            socket.onopen = function () {
-                reconnectDelay = 1000;
-                setConnection(true, "Live");
-            };
+            let currentSocket;
 
-            socket.onmessage = function (event) {
-                try {
-                    const data = JSON.parse(event.data);
+            try {
+                currentSocket = new WebSocket(socketUrl);
+                socket = currentSocket;
 
-                    if (Array.isArray(data.departments)) {
-                        renderDepartments(data.departments);
+                connectionTimer = setTimeout(() => {
+                    if (
+                        socket === currentSocket &&
+                        currentSocket.readyState === WebSocket.CONNECTING
+                    ) {
+                        currentSocket.close();
                     }
+                }, CONNECTION_TIMEOUT);
 
-                    if (data.updated_at) {
-                        updatedAt.textContent =
-                            `Last updated: ${data.updated_at}`;
+                currentSocket.onopen = function () {
+                    if (socket !== currentSocket) return;
+
+                    clearConnectionTimeout();
+
+                    connected = true;
+                    reconnectDelay = 1000;
+
+                    setConnection(true, "Live Connected");
+                    stopPolling();
+
+                    fetchSnapshot();
+                };
+
+                currentSocket.onmessage = function (event) {
+                    if (socket !== currentSocket) return;
+
+                    try {
+                        const data = JSON.parse(event.data);
+                        applySnapshot(data);
+
+                    } catch (error) {
+                        console.error("Invalid hospital queue update:", error);
                     }
-                } catch (error) {
-                    console.error("Invalid queue update:", error);
-                }
-            };
+                };
 
-            socket.onclose = function () {
-                setConnection(false, "Reconnecting...");
-                scheduleReconnect();
-            };
+                currentSocket.onclose = function () {
+                    if (socket !== currentSocket) return;
 
-            socket.onerror = function () {
-                setConnection(false, "Connection issue");
-                socket.close();
-            };
+                    clearConnectionTimeout();
+                    socket = null;
+
+                    handleDisconnect();
+                };
+
+                currentSocket.onerror = function () {
+                    if (socket === currentSocket) {
+                        currentSocket.close();
+                    }
+                };
+
+            } catch (error) {
+                console.error("Hospital TV WebSocket error:", error);
+                socket = null;
+                clearConnectionTimeout();
+                handleDisconnect();
+            }
         }
 
-        function scheduleReconnect() {
-            reconnectTimer = setTimeout(() => {
-                connectSocket();
-            }, reconnectDelay);
-
-            reconnectDelay = Math.min(reconnectDelay * 2, 15000);
-        }
-
-        document.getElementById("fullscreen-btn")
-            .addEventListener("click", function () {
+        if (fullscreenButton) {
+            fullscreenButton.addEventListener("click", function () {
                 if (!document.fullscreenElement) {
                     document.documentElement.requestFullscreen()
                         .catch(error => console.error(error));
@@ -490,8 +672,45 @@
                     document.exitFullscreen();
                 }
             });
+        }
 
+        window.addEventListener("online", function () {
+            if (manuallyClosed) return;
+
+            setConnection(false, "Reconnecting...");
+            connectSocket();
+        });
+
+        window.addEventListener("offline", function () {
+            connected = false;
+            stopPolling();
+            setConnection(false, "Offline");
+        });
+
+        window.addEventListener("pagehide", function () {
+            manuallyClosed = true;
+            connected = false;
+
+            clearTimeout(reconnectTimer);
+            clearConnectionTimeout();
+
+            stopPolling();
+
+            if (clockTimer) {
+                clearInterval(clockTimer);
+            }
+
+            if (socket) {
+                socket.close();
+                socket = null;
+            }
+        });
+
+        fetchSnapshot();
         connectSocket();
+
+    })();
+
     </script>
 </body>
 </html>

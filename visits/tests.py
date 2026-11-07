@@ -1,11 +1,14 @@
+
 from django.test import TestCase
 from django.urls import reverse
 from django.contrib.auth import get_user_model
+from django.utils import timezone
 
 from core.models import Business
 from customers.models import CustomerProfile
 from departments.models import Department, Service
 from visits.models import Visit
+from queues.models import QueueTicket
 
 
 User = get_user_model()
@@ -82,6 +85,16 @@ class CustomerVisitSecurityTests(TestCase):
             status=Visit.Status.REGISTERED,
         )
 
+        # Create queue ticket for customer one's visit.
+        self.ticket_one = QueueTicket.objects.create(
+            visit=self.visit_one,
+            business=self.business,
+            department=self.department,
+            queue_date=timezone.localdate(),
+            token_number=1,
+            status=QueueTicket.Status.WAITING,
+        )
+
     def test_customer_history_contains_only_own_visits(self):
         self.client.force_login(self.customer_one)
 
@@ -146,3 +159,47 @@ class CustomerVisitSecurityTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 403)
+
+    def test_customer_can_retrieve_own_token_snapshot(self):
+        self.client.force_login(self.customer_one)
+
+        response = self.client.get(
+            reverse(
+                "visits:token_snapshot",
+                kwargs={"visit_id": self.visit_one.visit_id},
+            )
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response["Content-Type"],
+            "application/json",
+        )
+
+        data = response.json()
+
+        self.assertIn("token", data)
+        self.assertIn("status", data)
+        self.assertIn("position", data)
+
+    def test_customer_cannot_retrieve_another_customers_snapshot(self):
+        self.client.force_login(self.customer_one)
+
+        response = self.client.get(
+            reverse(
+                "visits:token_snapshot",
+                kwargs={"visit_id": self.visit_two.visit_id},
+            )
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_anonymous_user_cannot_retrieve_token_snapshot(self):
+        response = self.client.get(
+            reverse(
+                "visits:token_snapshot",
+                kwargs={"visit_id": self.visit_one.visit_id},
+            )
+        )
+
+        self.assertEqual(response.status_code, 302)

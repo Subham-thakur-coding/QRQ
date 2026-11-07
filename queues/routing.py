@@ -2,7 +2,6 @@ from django.urls import path
 
 from queues.consumers import CustomerQueueConsumer
 from queues.staff_consumers import StaffQueueConsumer
-from queues.tv_consumers import TVQueueConsumer
 from queues.tv_consumers import TVQueueConsumer, HospitalTVQueueConsumer
 
 websocket_urlpatterns = [

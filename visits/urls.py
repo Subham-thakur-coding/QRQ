@@ -16,6 +16,11 @@ urlpatterns = [
         name="token",
     ),
     path(
+        "my-token/<uuid:visit_id>/snapshot/",
+        views.token_snapshot,
+        name="token_snapshot",
+    ),
+    path(
         "my-visits/",
         views.visit_history,
         name="history",

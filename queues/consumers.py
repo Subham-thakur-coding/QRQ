@@ -2,9 +2,9 @@
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 
-from django.db.models import Q
-
 from queues.models import QueueTicket
+from queues.realtime import get_queue_group_name
+from queues.snapshots import get_customer_queue_snapshot
 
 
 class CustomerQueueConsumer(AsyncJsonWebsocketConsumer):
@@ -27,10 +27,10 @@ class CustomerQueueConsumer(AsyncJsonWebsocketConsumer):
             await self.close(code=4404)
             return
 
-        self.group_name = (
-            f"queue_{ticket_data['business_id']}_"
-            f"{ticket_data['department_id']}_"
-            f"{ticket_data['queue_date'].replace('-', '')}"
+        self.group_name = get_queue_group_name(
+            ticket_data["business_id"],
+            ticket_data["department_id"],
+            ticket_data["queue_date"],
         )
 
         await self.channel_layer.group_add(
@@ -65,96 +65,18 @@ class CustomerQueueConsumer(AsyncJsonWebsocketConsumer):
 
     @database_sync_to_async
     def get_ticket_access(self, visit_id, user_id):
-        ticket = (
-            QueueTicket.objects
-            .filter(
-                visit__visit_id=visit_id,
-                visit__customer__user_id=user_id,
-            )
-            .first()
-        )
-
-        if not ticket:
-            return None
-
-        return {
-            "business_id": ticket.business_id,
-            "department_id": ticket.department_id,
-            "queue_date": ticket.queue_date.isoformat(),
-        }
+        return QueueTicket.objects.filter(
+            visit__visit_id=visit_id,
+            visit__customer__user_id=user_id,
+        ).values(
+            "business_id",
+            "department_id",
+            "queue_date",
+        ).first()
 
     @database_sync_to_async
     def get_queue_data(self, visit_id, user_id):
-        ticket = (
-            QueueTicket.objects
-            .select_related(
-                "visit__service",
-                "department",
-                "counter",
-            )
-            .filter(
-                visit__visit_id=visit_id,
-                visit__customer__user_id=user_id,
-            )
-            .first()
+        return get_customer_queue_snapshot(
+            visit_id,
+            user_id,
         )
-
-        if not ticket:
-            return None
-
-        waiting_tickets = QueueTicket.objects.filter(
-            business_id=ticket.business_id,
-            department_id=ticket.department_id,
-            queue_date=ticket.queue_date,
-            status="WAITING",
-        )
-
-        position = None
-
-        if ticket.status == "WAITING":
-            position = waiting_tickets.filter(
-                created_at__lt=ticket.created_at,
-            ).count() + 1
-
-        current_ticket = (
-            QueueTicket.objects
-            .filter(
-                business_id=ticket.business_id,
-                department_id=ticket.department_id,
-                queue_date=ticket.queue_date,
-                status__in=["CALLED", "ACCEPTED", "IN_SERVICE"],
-            )
-            .order_by("called_at", "created_at")
-            .first()
-        )
-
-        estimated_wait = 0
-
-        if position is not None:
-            estimated_wait = max(position - 1, 0) * (
-                ticket.visit.service.estimated_duration
-            )
-
-        return {
-            "token": ticket.display_token,
-            "status": ticket.status,
-            "status_display": ticket.get_status_display(), # type: ignore
-            "department": ticket.department.name,
-            "service": ticket.visit.service.name,
-            "position": position,
-            "waiting_count": waiting_tickets.count(),
-            "current_serving": (
-                current_ticket.display_token
-                if current_ticket else "Not available"
-            ),
-            "counter": (
-                ticket.counter.name
-                if ticket.counter else "Not assigned yet"
-            ),
-            "estimated_wait": estimated_wait,
-            "is_completed": ticket.status in [
-                "COMPLETED",
-                "NO_SHOW",
-                "CANCELLED",
-            ],
-        }
