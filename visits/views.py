@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
+from django.http import JsonResponse
 
 from accounts.decorators import role_required
 from billing.models import Invoice
@@ -11,6 +12,7 @@ from customers.models import CustomerProfile
 from queues.models import QueueTicket
 from queues.services import create_queue_ticket
 from queues.utils import get_queue_position
+from queues.snapshots import get_customer_queue_snapshot
 
 from .forms import VisitBookingForm
 from .models import Visit
@@ -94,6 +96,21 @@ def token_detail(request, visit_id):
         },
     )
 
+@login_required
+@role_required("CUSTOMER")
+def token_snapshot(request, visit_id):
+    snapshot = get_customer_queue_snapshot(
+        visit_id,
+        request.user.id,
+    )
+
+    if snapshot is None:
+        return JsonResponse(
+            {"error": "Queue information not found."},
+            status=404,
+        )
+
+    return JsonResponse(snapshot)
 
 @login_required
 @role_required("CUSTOMER")

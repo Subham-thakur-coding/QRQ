@@ -287,23 +287,38 @@
 </div>
 
 <!-- Live Queue WebSocket -->
+
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-
     const visitId = "{{ visit.visit_id|escapejs }}";
 
-    const protocol = window.location.protocol === "https:"
+    const wsProtocol = window.location.protocol === "https:"
         ? "wss:"
         : "ws:";
 
-    const socket = new WebSocket(
-        `${protocol}//${window.location.host}/ws/queue/${visitId}/`
-    );
+    const wsUrl =
+        `${wsProtocol}//${window.location.host}/ws/queue/${visitId}/`;
+
+    const snapshotUrl =
+        "{% url 'visits:token_snapshot' visit.visit_id %}";
 
     const statusElement = document.getElementById("connection-status");
 
-    function updateConnectionStatus(message, type) {
+    let socket = null;
+    let reconnectTimer = null;
+    let pollingTimer = null;
+    let connectionTimeout = null;
 
+    let reconnectDelay = 1000;
+    let isPolling = false;
+    let isCompleted = false;
+    let stopped = false;
+
+    const MAX_RECONNECT_DELAY = 15000;
+    const POLLING_INTERVAL = 5000;
+    const CONNECTION_TIMEOUT = 8000;
+
+    function updateConnectionStatus(message, type) {
         const styles = {
             connected: {
                 wrapper: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
@@ -325,21 +340,19 @@ document.addEventListener("DOMContentLoaded", function () {
             "inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold " +
             selected.wrapper;
 
-        statusElement.replaceChildren();
-
         const dot = document.createElement("span");
         dot.className = "h-2 w-2 rounded-full " + selected.dot;
 
         const label = document.createElement("span");
         label.textContent = message;
 
-        statusElement.append(dot, label);
+        statusElement.replaceChildren(dot, label);
     }
 
-
     function setText(id, value, fallback = "--") {
-
         const element = document.getElementById(id);
+
+        if (!element) return;
 
         element.textContent =
             value === null || value === undefined || value === ""
@@ -347,62 +360,229 @@ document.addEventListener("DOMContentLoaded", function () {
                 : value;
     }
 
+    function renderQueueData(data) {
+        if (!data || typeof data !== "object") return;
 
-    socket.onopen = function () {
-        updateConnectionStatus("Live Connected", "connected");
-    };
+        setText("live-position", data.position);
+        setText("live-serving", data.current_serving);
+        setText("live-waiting", data.waiting_count);
 
+        setText(
+            "live-wait",
+            data.is_completed
+                ? "—"
+                : data.estimated_wait !== null &&
+                  data.estimated_wait !== undefined
+                    ? `${data.estimated_wait} min`
+                    : "--"
+        );
 
-    socket.onmessage = function (event) {
+        setText("live-status", data.status_display, "Unknown");
+        setText("live-counter", data.counter, "Not assigned yet");
 
-        try {
+        setText(
+            "live-service",
+            data.department && data.service
+                ? `${data.department} · ${data.service}`
+                : ""
+        );
 
-            const data = JSON.parse(event.data);
+        if (data.is_completed) {
+            stopTracking();
+        }
+    }
 
-            setText("live-position", data.position);
-            setText("live-serving", data.current_serving);
-            setText("live-waiting", data.waiting_count);
-
-            setText(
-                "live-wait",
-                data.is_completed
-                    ? "—"
-                    : data.estimated_wait !== null &&
-                      data.estimated_wait !== undefined
-                        ? `${data.estimated_wait} min`
-                        : "--"
-            );
-
-            setText("live-status", data.status_display, "Unknown");
-            setText("live-counter", data.counter, "Not assigned yet");
-
-            setText(
-                "live-service",
-                data.department && data.service
-                    ? `${data.department} · ${data.service}`
-                    : ""
-            );
-
-            if (data.is_completed) {
-                socket.close();
-            }
-
-        } catch (error) {
-            console.error("Queue update error:", error);
+    function stopPolling() {
+        if (pollingTimer) {
+            clearInterval(pollingTimer);
+            pollingTimer = null;
         }
 
-    };
+        isPolling = false;
+    }
 
+    async function fetchSnapshot() {
+        if (stopped || isCompleted || !navigator.onLine) return;
 
-    socket.onclose = function () {
-        updateConnectionStatus("Disconnected", "disconnected");
-    };
+        try {
+            const response = await fetch(snapshotUrl, {
+                method: "GET",
+                credentials: "same-origin",
+                cache: "no-store",
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
 
+            if (!response.ok) {
+                throw new Error(`Snapshot request failed: ${response.status}`);
+            }
 
-    socket.onerror = function () {
-        updateConnectionStatus("Connection error", "disconnected");
-    };
+            const data = await response.json();
+            renderQueueData(data);
 
+        } catch (error) {
+            console.error("Queue snapshot error:", error);
+        }
+    }
+
+    function startPolling() {
+        if (stopped || isCompleted || isPolling) return;
+
+        isPolling = true;
+
+        updateConnectionStatus("HTTP Backup Active", "connecting");
+
+        fetchSnapshot();
+
+        pollingTimer = setInterval(function () {
+            fetchSnapshot();
+        }, POLLING_INTERVAL);
+    }
+
+    function scheduleReconnect() {
+        if (stopped || isCompleted || reconnectTimer) return;
+
+        updateConnectionStatus("Reconnecting...", "connecting");
+
+        reconnectTimer = setTimeout(function () {
+            reconnectTimer = null;
+            connectWebSocket();
+        }, reconnectDelay);
+
+        reconnectDelay = Math.min(
+            reconnectDelay * 2,
+            MAX_RECONNECT_DELAY
+        );
+    }
+
+    function connectWebSocket() {
+        if (
+            stopped ||
+            isCompleted ||
+            !navigator.onLine ||
+            socket
+        ) {
+            return;
+        }
+
+        updateConnectionStatus("Connecting...", "connecting");
+
+        try {
+            const newSocket = new WebSocket(wsUrl);
+            socket = newSocket;
+
+            connectionTimeout = setTimeout(function () {
+                if (
+                    socket === newSocket &&
+                    newSocket.readyState === WebSocket.CONNECTING
+                ) {
+                    newSocket.close();
+                }
+            }, CONNECTION_TIMEOUT);
+
+            newSocket.onopen = function () {
+                if (socket !== newSocket) return;
+
+                clearTimeout(connectionTimeout);
+                connectionTimeout = null;
+
+                reconnectDelay = 1000;
+
+                stopPolling();
+
+                updateConnectionStatus("Live Connected", "connected");
+            };
+
+            newSocket.onmessage = function (event) {
+                if (socket !== newSocket) return;
+
+                try {
+                    const data = JSON.parse(event.data);
+                    renderQueueData(data);
+                } catch (error) {
+                    console.error("Queue update error:", error);
+                }
+            };
+
+            newSocket.onerror = function () {
+                if (socket !== newSocket) return;
+
+                updateConnectionStatus("Connection error", "disconnected");
+            };
+
+            newSocket.onclose = function () {
+                if (socket !== newSocket) return;
+
+                socket = null;
+
+                clearTimeout(connectionTimeout);
+                connectionTimeout = null;
+
+                if (stopped || isCompleted) return;
+
+                startPolling();
+                scheduleReconnect();
+            };
+
+        } catch (error) {
+            console.error("WebSocket initialization error:", error);
+
+            socket = null;
+
+            startPolling();
+            scheduleReconnect();
+        }
+    }
+
+    function stopTracking() {
+        if (stopped) return;
+
+        stopped = true;
+        isCompleted = true;
+
+        stopPolling();
+
+        if (reconnectTimer) {
+            clearTimeout(reconnectTimer);
+            reconnectTimer = null;
+        }
+
+        if (connectionTimeout) {
+            clearTimeout(connectionTimeout);
+            connectionTimeout = null;
+        }
+
+        if (socket) {
+            const activeSocket = socket;
+            socket = null;
+            activeSocket.close();
+        }
+
+        updateConnectionStatus("Queue Completed", "connected");
+    }
+
+    window.addEventListener("online", function () {
+        if (stopped || isCompleted) return;
+
+        if (reconnectTimer) {
+            clearTimeout(reconnectTimer);
+            reconnectTimer = null;
+        }
+
+        reconnectDelay = 1000;
+
+        connectWebSocket();
+    });
+
+    window.addEventListener("offline", function () {
+        if (stopped || isCompleted) return;
+
+        updateConnectionStatus("Network Offline", "disconnected");
+        startPolling();
+    });
+
+    connectWebSocket();
 });
 </script>
 

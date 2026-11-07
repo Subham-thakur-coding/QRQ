@@ -50,42 +50,60 @@
 
             <div class="app-surface rounded-xl p-4">
                 <p class="text-xs app-text-secondary">Waiting</p>
-                <p class="mt-2 text-2xl font-semibold text-amber-500">
+                <p
+                    class="mt-2 text-2xl font-semibold text-amber-500"
+                    data-stat="waiting"
+                >
                     {{ stats.waiting }}
                 </p>
             </div>
 
             <div class="app-surface rounded-xl p-4">
                 <p class="text-xs app-text-secondary">Called</p>
-                <p class="mt-2 text-2xl font-semibold text-indigo-500">
+                <p
+                    class="mt-2 text-2xl font-semibold text-indigo-500"
+                    data-stat="called"
+                >
                     {{ stats.called }}
                 </p>
             </div>
 
             <div class="app-surface rounded-xl p-4">
                 <p class="text-xs app-text-secondary">Accepted</p>
-                <p class="mt-2 text-2xl font-semibold text-cyan-500">
+                <p
+                    class="mt-2 text-2xl font-semibold text-cyan-500"
+                    data-stat="accepted"
+                >
                     {{ stats.accepted }}
                 </p>
             </div>
 
             <div class="app-surface rounded-xl p-4">
                 <p class="text-xs app-text-secondary">In Service</p>
-                <p class="mt-2 text-2xl font-semibold text-blue-500">
+                <p
+                    class="mt-2 text-2xl font-semibold text-blue-500"
+                    data-stat="in_service"
+                >
                     {{ stats.in_service }}
                 </p>
             </div>
 
             <div class="app-surface rounded-xl p-4">
                 <p class="text-xs app-text-secondary">Completed</p>
-                <p class="mt-2 text-2xl font-semibold text-emerald-500">
+                <p
+                    class="mt-2 text-2xl font-semibold text-emerald-500"
+                    data-stat="completed"
+                >
                     {{ stats.completed }}
                 </p>
             </div>
 
             <div class="app-surface rounded-xl p-4">
                 <p class="text-xs app-text-secondary">No-show</p>
-                <p class="mt-2 text-2xl font-semibold text-red-500">
+                <p
+                    class="mt-2 text-2xl font-semibold text-red-500"
+                    data-stat="no_show"
+                >
                     {{ stats.no_show }}
                 </p>
             </div>
@@ -109,7 +127,10 @@
                 </p>
             </div>
 
-            <span class="rounded-lg bg-indigo-500/10 px-3 py-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+            <span
+                class="rounded-lg bg-indigo-500/10 px-3 py-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400"
+                data-counter-total
+            >
                 {{ counter_rows|length }} Counter(s)
             </span>
 
@@ -192,7 +213,10 @@
                                 Department Waiting
                             </p>
 
-                            <p class="mt-2 text-2xl font-semibold text-amber-500">
+                            <p
+                                class="mt-2 text-2xl font-semibold text-amber-500"
+                                data-counter-waiting
+                            >
                                 {{ row.waiting_count }}
                             </p>
                         </div>
@@ -202,7 +226,10 @@
                                 Active Customers
                             </p>
 
-                            <p class="mt-2 text-2xl font-semibold text-blue-500">
+                            <p
+                                class="mt-2 text-2xl font-semibold text-blue-500"
+                                data-counter-active
+                            >
                                 {{ row.active_tickets|length }}
                             </p>
                         </div>
@@ -233,131 +260,136 @@
                                 Active Queue
                             </h4>
 
-                            <span class="text-xs app-text-secondary">
+                            <span
+                                class="text-xs app-text-secondary"
+                                data-active-count
+                            >
                                 {{ row.active_tickets|length }} Active
                             </span>
                         </div>
 
-                        {% for ticket in row.active_tickets %}
+                        <div data-active-list class="space-y-4">
 
-                        <article class="app-muted min-w-0 space-y-4 rounded-xl border app-border p-4">
+                            {% for ticket in row.active_tickets %}
 
-                            <!-- TICKET INFORMATION -->
-                            <div class="flex flex-wrap items-start justify-between gap-3">
+                            <article class="app-muted min-w-0 space-y-4 rounded-xl border app-border p-4">
 
-                                <div class="min-w-0">
-                                    <p class="break-words text-2xl font-semibold app-text">
-                                        {{ ticket.display_token }}
-                                    </p>
+                                <div class="flex flex-wrap items-start justify-between gap-3">
 
-                                    <p class="mt-1 break-words text-sm app-text-secondary">
-                                        {{ ticket.visit.service.name }}
-                                    </p>
+                                    <div class="min-w-0">
+                                        <p class="break-words text-2xl font-semibold app-text">
+                                            {{ ticket.display_token }}
+                                        </p>
 
-                                    <a
-                                        href="{% url 'documents:staff_upload' ticket.visit.visit_id %}"
-                                        class="mt-3 inline-flex items-center gap-2 text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400"
-                                    >
-                                        <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
-                                        Upload Document
-                                    </a>
+                                        <p class="mt-1 break-words text-sm app-text-secondary">
+                                            {{ ticket.visit.service.name }}
+                                        </p>
+
+                                        <a
+                                            href="{% url 'documents:staff_upload' ticket.visit.visit_id %}"
+                                            class="mt-3 inline-flex items-center gap-2 text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                                        >
+                                            <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
+                                            Upload Document
+                                        </a>
+                                    </div>
+
+                                    <span class="shrink-0 rounded-md bg-indigo-500/10 px-3 py-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                                        {{ ticket.get_status_display }}
+                                    </span>
+
                                 </div>
 
-                                <span class="shrink-0 rounded-md bg-indigo-500/10 px-3 py-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-                                    {{ ticket.get_status_display }}
-                                </span>
+                                <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
 
+                                    {% if ticket.status == "CALLED" %}
+
+                                    <form method="POST">
+                                        {% csrf_token %}
+
+                                        <input type="hidden" name="ticket_id" value="{{ ticket.pk }}">
+                                        <input type="hidden" name="action" value="accept">
+
+                                        <button
+                                            type="submit"
+                                            class="w-full rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                                        >
+                                            <i class="bi bi-check-circle mr-1"></i>
+                                            Accept Customer
+                                        </button>
+                                    </form>
+
+                                    <form method="POST">
+                                        {% csrf_token %}
+
+                                        <input type="hidden" name="ticket_id" value="{{ ticket.pk }}">
+                                        <input type="hidden" name="action" value="no_show">
+
+                                        <button
+                                            type="submit"
+                                            class="w-full rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700"
+                                        >
+                                            <i class="bi bi-person-x mr-1"></i>
+                                            Mark No-show
+                                        </button>
+                                    </form>
+
+                                    {% endif %}
+
+                                    {% if ticket.status == "ACCEPTED" %}
+
+                                    <form method="POST" class="sm:col-span-2">
+                                        {% csrf_token %}
+
+                                        <input type="hidden" name="ticket_id" value="{{ ticket.pk }}">
+                                        <input type="hidden" name="action" value="start">
+
+                                        <button
+                                            type="submit"
+                                            class="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+                                        >
+                                            <i class="bi bi-play-circle mr-1"></i>
+                                            Start Service
+                                        </button>
+                                    </form>
+
+                                    {% endif %}
+
+                                    {% if ticket.status == "IN_SERVICE" %}
+
+                                    <form method="POST" class="sm:col-span-2">
+                                        {% csrf_token %}
+
+                                        <input type="hidden" name="ticket_id" value="{{ ticket.pk }}">
+                                        <input type="hidden" name="action" value="complete">
+
+                                        <button
+                                            type="submit"
+                                            class="w-full rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                                        >
+                                            <i class="bi bi-check2-circle mr-1"></i>
+                                            Complete Service
+                                        </button>
+                                    </form>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </article>
+
+                            {% empty %}
+
+                            <div class="app-muted rounded-lg px-4 py-7 text-center">
+                                <i class="bi bi-people text-xl app-text-secondary"></i>
+                                <p class="mt-2 text-sm app-text-secondary">
+                                    No active customer at this counter.
+                                </p>
                             </div>
 
-                            <!-- CUSTOMER ACTIONS -->
-                            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            {% endfor %}
 
-                                {% if ticket.status == "CALLED" %}
-
-                                <form method="POST">
-                                    {% csrf_token %}
-
-                                    <input type="hidden" name="ticket_id" value="{{ ticket.pk }}">
-                                    <input type="hidden" name="action" value="accept">
-
-                                    <button
-                                        type="submit"
-                                        class="w-full rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
-                                    >
-                                        <i class="bi bi-check-circle mr-1"></i>
-                                        Accept Customer
-                                    </button>
-                                </form>
-
-                                <form method="POST">
-                                    {% csrf_token %}
-
-                                    <input type="hidden" name="ticket_id" value="{{ ticket.pk }}">
-                                    <input type="hidden" name="action" value="no_show">
-
-                                    <button
-                                        type="submit"
-                                        class="w-full rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700"
-                                    >
-                                        <i class="bi bi-person-x mr-1"></i>
-                                        Mark No-show
-                                    </button>
-                                </form>
-
-                                {% endif %}
-
-                                {% if ticket.status == "ACCEPTED" %}
-
-                                <form method="POST" class="sm:col-span-2">
-                                    {% csrf_token %}
-
-                                    <input type="hidden" name="ticket_id" value="{{ ticket.pk }}">
-                                    <input type="hidden" name="action" value="start">
-
-                                    <button
-                                        type="submit"
-                                        class="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
-                                    >
-                                        <i class="bi bi-play-circle mr-1"></i>
-                                        Start Service
-                                    </button>
-                                </form>
-
-                                {% endif %}
-
-                                {% if ticket.status == "IN_SERVICE" %}
-
-                                <form method="POST" class="sm:col-span-2">
-                                    {% csrf_token %}
-
-                                    <input type="hidden" name="ticket_id" value="{{ ticket.pk }}">
-                                    <input type="hidden" name="action" value="complete">
-
-                                    <button
-                                        type="submit"
-                                        class="w-full rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
-                                    >
-                                        <i class="bi bi-check2-circle mr-1"></i>
-                                        Complete Service
-                                    </button>
-                                </form>
-
-                                {% endif %}
-
-                            </div>
-
-                        </article>
-
-                        {% empty %}
-
-                        <div class="app-muted rounded-lg px-4 py-7 text-center">
-                            <i class="bi bi-people text-xl app-text-secondary"></i>
-                            <p class="mt-2 text-sm app-text-secondary">
-                                No active customer at this counter.
-                            </p>
                         </div>
-
-                        {% endfor %}
 
                     </div>
 
@@ -382,44 +414,48 @@
 
                         </div>
 
-                        {% for ticket in row.recent_completed_tickets %}
+                        <div data-completed-list class="space-y-4">
 
-                        <article class="flex min-w-0 flex-col gap-3 rounded-lg border app-border p-4 sm:flex-row sm:items-center sm:justify-between">
+                            {% for ticket in row.recent_completed_tickets %}
 
-                            <div class="min-w-0">
-                                <p class="break-words text-lg font-semibold app-text">
-                                    {{ ticket.display_token }}
-                                </p>
+                            <article class="flex min-w-0 flex-col gap-3 rounded-lg border app-border p-4 sm:flex-row sm:items-center sm:justify-between">
 
-                                <p class="mt-1 break-words text-sm app-text-secondary">
-                                    {{ ticket.visit.service.name }}
-                                </p>
+                                <div class="min-w-0">
+                                    <p class="break-words text-lg font-semibold app-text">
+                                        {{ ticket.display_token }}
+                                    </p>
 
-                                <p class="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                                    <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-                                    Completed
+                                    <p class="mt-1 break-words text-sm app-text-secondary">
+                                        {{ ticket.visit.service.name }}
+                                    </p>
+
+                                    <p class="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                                        <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                                        Completed
+                                    </p>
+                                </div>
+
+                                <a
+                                    href="{% url 'documents:staff_upload' ticket.visit.visit_id %}"
+                                    class="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-lg border app-border px-4 py-2.5 text-sm font-medium app-text transition hover:bg-indigo-500/10 sm:w-auto"
+                                >
+                                    <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
+                                    Upload Document
+                                </a>
+
+                            </article>
+
+                            {% empty %}
+
+                            <div class="app-muted rounded-lg px-4 py-6 text-center">
+                                <p class="text-sm app-text-secondary">
+                                    No completed visits today.
                                 </p>
                             </div>
 
-                            <a
-                                href="{% url 'documents:staff_upload' ticket.visit.visit_id %}"
-                                class="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-lg border app-border px-4 py-2.5 text-sm font-medium app-text transition hover:bg-indigo-500/10 sm:w-auto"
-                            >
-                                <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
-                                Upload Document
-                            </a>
+                            {% endfor %}
 
-                        </article>
-
-                        {% empty %}
-
-                        <div class="app-muted rounded-lg px-4 py-6 text-center">
-                            <p class="text-sm app-text-secondary">
-                                No completed visits today.
-                            </p>
                         </div>
-
-                        {% endfor %}
 
                     </div>
 
@@ -435,7 +471,7 @@
 
 </div>
 
-<!-- STAFF LIVE QUEUE WEBSOCKET -->
+<!-- STAFF LIVE QUEUE -->
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -447,55 +483,825 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const protocol = window.location.protocol === "https:" ? "wss" : "ws";
 
-    counterCards.forEach(function (card) {
+    const snapshotUrl = "{% url 'queues:staff_queue_snapshot' %}";
 
-        const counterId = card.dataset.counterId;
-        const statusElement = card.querySelector("[data-ws-status]");
+    const MAX_RECONNECT_DELAY = 15000;
+    const CONNECTION_TIMEOUT = 8000;
+    const POLLING_INTERVAL = 5000;
+
+    const connections = [];
+
+    let pollingTimer = null;
+    let refreshTimer = null;
+    let snapshotInProgress = false;
+    let snapshotPending = false;
+
+    // --------------------------------------------------
+    // STATUS INDICATORS
+    // --------------------------------------------------
+
+    function setStatus(element, status) {
+
+        if (!element) {
+            return;
+        }
+
+        const statusStyles = {
+            connected: {
+                text: "Live connected",
+                className: "text-xs font-medium text-emerald-600 dark:text-emerald-400"
+            },
+
+            backup: {
+                text: "HTTP Backup Active",
+                className: "text-xs font-medium text-blue-600 dark:text-blue-400"
+            },
+
+            reconnecting: {
+                text: "Reconnecting...",
+                className: "text-xs font-medium text-amber-600 dark:text-amber-400"
+            },
+
+            disconnected: {
+                text: "Disconnected",
+                className: "text-xs font-medium text-red-600 dark:text-red-400"
+            },
+
+            offline: {
+                text: "Network Offline",
+                className: "text-xs font-medium text-red-600 dark:text-red-400"
+            }
+        };
+
+        const selected = statusStyles[status];
+
+        if (!selected) {
+            return;
+        }
+
+        element.textContent = selected.text;
+        element.className = selected.className;
+    }
+
+    // --------------------------------------------------
+    // SAFE HTML ELEMENT HELPERS
+    // --------------------------------------------------
+
+    function createElement(tag, className, text) {
+
+        const element = document.createElement(tag);
+
+        if (className) {
+            element.className = className;
+        }
+
+        if (text !== undefined && text !== null) {
+            element.textContent = String(text);
+        }
+
+        return element;
+    }
+
+    function createIcon(iconName, extraClass = "") {
+
+        const icon = document.createElement("i");
+
+        icon.className = `bi ${iconName} ${extraClass}`.trim();
+        icon.setAttribute("aria-hidden", "true");
+
+        return icon;
+    }
+
+    function createEmptyMessage(message, extraClass = "") {
+
+        const wrapper = createElement(
+            "div",
+            `app-muted rounded-lg px-4 py-7 text-center ${extraClass}`.trim()
+        );
+
+        wrapper.appendChild(
+            createElement(
+                "p",
+                "text-sm app-text-secondary",
+                message
+            )
+        );
+
+        return wrapper;
+    }
+
+    // --------------------------------------------------
+    // CSRF PROTECTION
+    // --------------------------------------------------
+
+    function getCsrfToken() {
+
+        const csrfInput = document.querySelector(
+            'input[name="csrfmiddlewaretoken"]'
+        );
+
+        if (csrfInput) {
+            return csrfInput.value;
+        }
+
+        const csrfCookie = document.cookie
+            .split("; ")
+            .find(row => row.startsWith("csrftoken="));
+
+        return csrfCookie
+            ? decodeURIComponent(csrfCookie.split("=")[1])
+            : "";
+    }
+
+    // --------------------------------------------------
+    // CREATE STAFF ACTION FORM
+    // --------------------------------------------------
+
+    function createActionForm(ticketId, action, label, style, iconName, fullWidth = false) {
+
+        const form = createElement(
+            "form",
+            fullWidth ? "sm:col-span-2" : ""
+        );
+
+        form.method = "POST";
+
+        const csrf = createElement("input");
+        csrf.type = "hidden";
+        csrf.name = "csrfmiddlewaretoken";
+        csrf.value = getCsrfToken();
+
+        const ticketInput = createElement("input");
+        ticketInput.type = "hidden";
+        ticketInput.name = "ticket_id";
+        ticketInput.value = ticketId;
+
+        const actionInput = createElement("input");
+        actionInput.type = "hidden";
+        actionInput.name = "action";
+        actionInput.value = action;
+
+        const button = createElement(
+            "button",
+            `w-full rounded-lg px-4 py-2.5 text-sm font-semibold text-white transition ${style}`,
+            ""
+        );
+
+        button.type = "submit";
+
+        button.appendChild(createIcon(iconName, "mr-1"));
+        button.appendChild(document.createTextNode(label));
+
+        form.appendChild(csrf);
+        form.appendChild(ticketInput);
+        form.appendChild(actionInput);
+        form.appendChild(button);
+
+        return form;
+    }
+
+    // --------------------------------------------------
+    // RENDER ACTIVE TICKET
+    // --------------------------------------------------
+
+    function renderActiveTicket(ticket) {
+
+        const article = createElement(
+            "article",
+            "app-muted min-w-0 space-y-4 rounded-xl border app-border p-4"
+        );
+
+        const information = createElement(
+            "div",
+            "flex flex-wrap items-start justify-between gap-3"
+        );
+
+        const details = createElement("div", "min-w-0");
+
+        details.appendChild(
+            createElement(
+                "p",
+                "break-words text-2xl font-semibold app-text",
+                ticket.token
+            )
+        );
+
+        details.appendChild(
+            createElement(
+                "p",
+                "mt-1 break-words text-sm app-text-secondary",
+                ticket.service
+            )
+        );
+
+        const documentLink = createElement(
+            "a",
+            "mt-3 inline-flex items-center gap-2 text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+        );
+
+        documentLink.href = ticket.document_url;
+        documentLink.appendChild(
+            createIcon("bi-cloud-arrow-up")
+        );
+        documentLink.appendChild(
+            document.createTextNode("Upload Document")
+        );
+
+        details.appendChild(documentLink);
+
+        const status = createElement(
+            "span",
+            "shrink-0 rounded-md bg-indigo-500/10 px-3 py-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400",
+            ticket.status_display
+        );
+
+        information.appendChild(details);
+        information.appendChild(status);
+
+        article.appendChild(information);
+
+        const actions = createElement(
+            "div",
+            "grid grid-cols-1 gap-2 sm:grid-cols-2"
+        );
+
+        if (ticket.status === "CALLED") {
+
+            actions.appendChild(
+                createActionForm(
+                    ticket.id,
+                    "accept",
+                    "Accept Customer",
+                    "bg-emerald-600 hover:bg-emerald-700",
+                    "bi-check-circle"
+                )
+            );
+
+            actions.appendChild(
+                createActionForm(
+                    ticket.id,
+                    "no_show",
+                    "Mark No-show",
+                    "bg-red-600 hover:bg-red-700",
+                    "bi-person-x"
+                )
+            );
+        }
+
+        if (ticket.status === "ACCEPTED") {
+
+            actions.appendChild(
+                createActionForm(
+                    ticket.id,
+                    "start",
+                    "Start Service",
+                    "bg-blue-600 hover:bg-blue-700",
+                    "bi-play-circle",
+                    true
+                )
+            );
+        }
+
+        if (ticket.status === "IN_SERVICE") {
+
+            actions.appendChild(
+                createActionForm(
+                    ticket.id,
+                    "complete",
+                    "Complete Service",
+                    "bg-emerald-600 hover:bg-emerald-700",
+                    "bi-check2-circle",
+                    true
+                )
+            );
+        }
+
+        article.appendChild(actions);
+
+        return article;
+    }
+
+    // --------------------------------------------------
+    // RENDER COMPLETED TICKET
+    // --------------------------------------------------
+
+    function renderCompletedTicket(ticket) {
+
+        const article = createElement(
+            "article",
+            "flex min-w-0 flex-col gap-3 rounded-lg border app-border p-4 sm:flex-row sm:items-center sm:justify-between"
+        );
+
+        const details = createElement("div", "min-w-0");
+
+        details.appendChild(
+            createElement(
+                "p",
+                "break-words text-lg font-semibold app-text",
+                ticket.token
+            )
+        );
+
+        details.appendChild(
+            createElement(
+                "p",
+                "mt-1 break-words text-sm app-text-secondary",
+                ticket.service
+            )
+        );
+
+        const completed = createElement(
+            "p",
+            "mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400"
+        );
+
+        completed.appendChild(
+            createIcon("bi-check-circle-fill")
+        );
+
+        completed.appendChild(
+            document.createTextNode("Completed")
+        );
+
+        details.appendChild(completed);
+
+        const documentLink = createElement(
+            "a",
+            "inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-lg border app-border px-4 py-2.5 text-sm font-medium app-text transition hover:bg-indigo-500/10 sm:w-auto",
+            ""
+        );
+
+        documentLink.href = ticket.document_url;
+        documentLink.appendChild(
+            createIcon("bi-cloud-arrow-up")
+        );
+
+        documentLink.appendChild(
+            document.createTextNode("Upload Document")
+        );
+
+        article.appendChild(details);
+        article.appendChild(documentLink);
+
+        return article;
+    }
+
+    // --------------------------------------------------
+    // UPDATE COUNTER CARD
+    // --------------------------------------------------
+
+    function updateCounterCard(card, row) {
+
+        const waitingElement = card.querySelector(
+            "[data-counter-waiting]"
+        );
+
+        const activeElement = card.querySelector(
+            "[data-counter-active]"
+        );
+
+        const activeCountElement = card.querySelector(
+            "[data-active-count]"
+        );
+
+        const activeList = card.querySelector(
+            "[data-active-list]"
+        );
+
+        const completedList = card.querySelector(
+            "[data-completed-list]"
+        );
+
+        const activeTickets = row.active_tickets || [];
+        const completedTickets = row.recent_completed_tickets || [];
+
+        if (waitingElement) {
+            waitingElement.textContent = row.waiting_count;
+        }
+
+        if (activeElement) {
+            activeElement.textContent = row.active_count;
+        }
+
+        if (activeCountElement) {
+            activeCountElement.textContent =
+                `${row.active_count} Active`;
+        }
+
+        // Update active queue.
+        if (activeList) {
+
+            activeList.replaceChildren();
+
+            if (activeTickets.length) {
+
+                activeTickets.forEach(function (ticket) {
+                    activeList.appendChild(
+                        renderActiveTicket(ticket)
+                    );
+                });
+
+            } else {
+
+                activeList.appendChild(
+                    createEmptyMessage(
+                        "No active customer at this counter."
+                    )
+                );
+            }
+        }
+
+        // Update completed visits.
+        if (completedList) {
+
+            completedList.replaceChildren();
+
+            if (completedTickets.length) {
+
+                completedTickets.forEach(function (ticket) {
+                    completedList.appendChild(
+                        renderCompletedTicket(ticket)
+                    );
+                });
+
+            } else {
+
+                completedList.appendChild(
+                    createEmptyMessage(
+                        "No completed visits today.",
+                        "py-6"
+                    )
+                );
+            }
+        }
+    }
+
+    // --------------------------------------------------
+    // APPLY COMPLETE STAFF SNAPSHOT
+    // --------------------------------------------------
+
+    function applySnapshot(data) {
+
+        if (!data || !data.stats || !Array.isArray(data.counter_rows)) {
+            throw new Error("Invalid staff queue snapshot.");
+        }
+
+        // Update dashboard statistics.
+        Object.entries(data.stats).forEach(function ([key, value]) {
+
+            const element = document.querySelector(
+                `[data-stat="${key}"]`
+            );
+
+            if (element) {
+                element.textContent = value;
+            }
+        });
+
+        // Update total counter count.
+        const counterTotal = document.querySelector(
+            "[data-counter-total]"
+        );
+
+        if (counterTotal) {
+            counterTotal.textContent =
+                `${data.counter_count} Counter(s)`;
+        }
+
+        // Update each assigned counter.
+        const rowsById = new Map(
+            data.counter_rows.map(row => [
+                String(row.counter_id),
+                row
+            ])
+        );
+
+        counterCards.forEach(function (card) {
+
+            const counterId = String(card.dataset.counterId);
+            const row = rowsById.get(counterId);
+
+            if (row) {
+                updateCounterCard(card, row);
+            }
+        });
+    }
+
+    // --------------------------------------------------
+    // FETCH HTTP SNAPSHOT
+    // --------------------------------------------------
+
+    async function fetchSnapshot() {
+
+        if (!navigator.onLine) {
+            return;
+        }
+
+        if (snapshotInProgress) {
+            snapshotPending = true;
+            return;
+        }
+
+        snapshotInProgress = true;
+
+        try {
+
+            const response = await fetch(snapshotUrl, {
+                method: "GET",
+                credentials: "same-origin",
+                cache: "no-store",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(
+                    `Snapshot request failed: ${response.status}`
+                );
+            }
+
+            const data = await response.json();
+
+            applySnapshot(data);
+
+        } catch (error) {
+
+            console.error(
+                "Staff queue snapshot failed:",
+                error
+            );
+
+        } finally {
+
+            snapshotInProgress = false;
+
+            if (snapshotPending) {
+                snapshotPending = false;
+                requestSnapshotUpdate();
+            }
+        }
+    }
+
+    // --------------------------------------------------
+    // DEBOUNCED SNAPSHOT UPDATE
+    // --------------------------------------------------
+
+    function requestSnapshotUpdate() {
+
+        if (refreshTimer !== null) {
+            return;
+        }
+
+        refreshTimer = window.setTimeout(function () {
+
+            refreshTimer = null;
+            fetchSnapshot();
+
+        }, 150);
+    }
+
+    // --------------------------------------------------
+    // HTTP POLLING FALLBACK
+    // --------------------------------------------------
+
+    function updatePolling() {
+
+        const needsPolling = !navigator.onLine ||
+            connections.some(connection => !connection.connected);
+
+        if (!navigator.onLine) {
+
+            if (pollingTimer !== null) {
+                clearInterval(pollingTimer);
+                pollingTimer = null;
+            }
+
+            connections.forEach(function (connection) {
+                setStatus(connection.statusElement, "offline");
+            });
+
+            return;
+        }
+
+        if (needsPolling && pollingTimer === null) {
+
+            pollingTimer = window.setInterval(function () {
+
+                fetchSnapshot();
+
+            }, POLLING_INTERVAL);
+
+            fetchSnapshot();
+
+        } else if (!needsPolling && pollingTimer !== null) {
+
+            clearInterval(pollingTimer);
+            pollingTimer = null;
+        }
+
+        connections.forEach(function (connection) {
+
+            if (connection.connected) {
+                setStatus(connection.statusElement, "connected");
+            } else {
+                setStatus(connection.statusElement, "backup");
+            }
+        });
+    }
+
+    // --------------------------------------------------
+    // WEBSOCKET RECONNECTION
+    // --------------------------------------------------
+
+    function connectWebSocket(connection) {
+
+        if (!navigator.onLine || connection.stopped) {
+            return;
+        }
+
+        if (
+            connection.socket &&
+            (
+                connection.socket.readyState === WebSocket.OPEN ||
+                connection.socket.readyState === WebSocket.CONNECTING
+            )
+        ) {
+            return;
+        }
+
+        setStatus(connection.statusElement, "reconnecting");
 
         const socketUrl =
-            `${protocol}://${window.location.host}/ws/staff/queue/${counterId}/`;
+            `${protocol}://${window.location.host}/ws/staff/queue/${connection.counterId}/`;
 
-        const socket = new WebSocket(socketUrl);
+        let socket;
+
+        try {
+
+            socket = new WebSocket(socketUrl);
+            connection.socket = socket;
+
+        } catch (error) {
+
+            console.error("WebSocket creation failed:", error);
+
+            handleDisconnect(connection);
+            return;
+        }
+
+        let connectionTimeout = window.setTimeout(function () {
+
+            if (socket.readyState === WebSocket.CONNECTING) {
+                socket.close();
+            }
+
+        }, CONNECTION_TIMEOUT);
 
         socket.onopen = function () {
-            if (statusElement) {
-                statusElement.textContent = "Live connected";
-                statusElement.className =
-                    "text-xs font-medium text-emerald-600 dark:text-emerald-400";
+
+            clearTimeout(connectionTimeout);
+
+            if (connection.socket !== socket) {
+                return;
             }
+
+            connection.connected = true;
+            connection.reconnectDelay = 1000;
+
+            updatePolling();
         };
 
         socket.onmessage = function (event) {
 
+            if (connection.socket !== socket) {
+                return;
+            }
+
             try {
+
                 const data = JSON.parse(event.data);
 
+                if (data.event === "connected") {
+                    connection.connected = true;
+                    updatePolling();
+                }
+
                 if (data.event === "queue_updated") {
-                    window.location.reload();
+                    requestSnapshotUpdate();
                 }
 
             } catch (error) {
-                console.error("Invalid queue update:", error);
-            }
-        };
 
-        socket.onclose = function () {
-            if (statusElement) {
-                statusElement.textContent = "Disconnected";
-                statusElement.className =
-                    "text-xs font-medium text-red-600 dark:text-red-400";
+                console.error(
+                    "Invalid staff queue WebSocket message:",
+                    error
+                );
             }
         };
 
         socket.onerror = function () {
-            if (statusElement) {
-                statusElement.textContent = "Connection error";
-                statusElement.className =
-                    "text-xs font-medium text-red-600 dark:text-red-400";
+
+            if (connection.socket !== socket) {
+                return;
             }
+
+            setStatus(connection.statusElement, "reconnecting");
         };
 
+        socket.onclose = function () {
+
+            clearTimeout(connectionTimeout);
+
+            if (connection.socket !== socket) {
+                return;
+            }
+
+            handleDisconnect(connection);
+        };
+    }
+
+    function handleDisconnect(connection) {
+
+        connection.connected = false;
+
+        updatePolling();
+
+        if (
+            connection.stopped ||
+            !navigator.onLine ||
+            connection.reconnectTimer !== null
+        ) {
+            return;
+        }
+
+        setStatus(connection.statusElement, "reconnecting");
+
+        const delay = connection.reconnectDelay;
+
+        connection.reconnectDelay = Math.min(
+            connection.reconnectDelay * 2,
+            MAX_RECONNECT_DELAY
+        );
+
+        connection.reconnectTimer = window.setTimeout(function () {
+
+            connection.reconnectTimer = null;
+            connectWebSocket(connection);
+
+        }, delay);
+    }
+
+    // --------------------------------------------------
+    // NETWORK STATUS EVENTS
+    // --------------------------------------------------
+
+    window.addEventListener("offline", function () {
+
+        updatePolling();
     });
+
+    window.addEventListener("online", function () {
+
+        connections.forEach(function (connection) {
+
+            if (connection.reconnectTimer !== null) {
+                clearTimeout(connection.reconnectTimer);
+                connection.reconnectTimer = null;
+            }
+
+            connection.reconnectDelay = 1000;
+
+            connectWebSocket(connection);
+        });
+
+        updatePolling();
+        fetchSnapshot();
+    });
+
+    // --------------------------------------------------
+    // INITIALIZE COUNTER CONNECTIONS
+    // --------------------------------------------------
+
+    counterCards.forEach(function (card) {
+
+        const connection = {
+            counterId: card.dataset.counterId,
+            statusElement: card.querySelector("[data-ws-status]"),
+            socket: null,
+            connected: false,
+            stopped: false,
+            reconnectDelay: 1000,
+            reconnectTimer: null
+        };
+
+        connections.push(connection);
+
+        connectWebSocket(connection);
+    });
+
+    // Initial snapshot keeps all displayed values synchronized.
+    fetchSnapshot();
 
 });
 </script>

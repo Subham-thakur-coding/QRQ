@@ -7,7 +7,7 @@ from core.models import Business
 from departments.models import Department
 from counters.models import Counter
 from queues.models import QueueTicket
-
+from queues.realtime import get_queue_group_name
 
 class TVQueueConsumer(AsyncJsonWebsocketConsumer):
 
@@ -28,10 +28,10 @@ class TVQueueConsumer(AsyncJsonWebsocketConsumer):
         self.department_id = department_data["department_id"]
         self.queue_date = department_data["queue_date"]
 
-        self.group_name = (
-            f"queue_{self.business_id}_"
-            f"{self.department_id}_"
-            f"{self.queue_date}"
+        self.group_name = get_queue_group_name(
+            self.business_id,
+            self.department_id,
+            self.queue_date,
         )
 
         await self.channel_layer.group_add(
@@ -189,7 +189,11 @@ class HospitalTVQueueConsumer(AsyncJsonWebsocketConsumer):
         self.queue_date = access_data["queue_date"]
 
         self.group_names = [
-            f"queue_{self.business_id}_{department_id}_{self.queue_date}"
+            get_queue_group_name(
+                self.business_id,
+                department_id,
+                self.queue_date,
+            )
             for department_id in self.department_ids
         ]
 
