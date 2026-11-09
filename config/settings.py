@@ -210,11 +210,15 @@ else:
         "default": {
             "BACKEND": "channels_redis.core.RedisChannelLayer",
             "CONFIG": {
-                "hosts": [REDIS_URL],
+                "hosts": [
+                    {
+                        "address": REDIS_URL,
+                        "socket_timeout": None,
+                    }
+                ],
             },
         },
     }
-
 
 # Password reset email configuration (local development)
 DEFAULT_FROM_EMAIL = "NetVibe QRQ <noreply@netvibe.local>"
