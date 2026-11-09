@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mx-auto max-w-3xl space-y-6">
+
+    <!-- Header -->
+    <div class="flex items-center gap-3">
+        <a href="{% url 'staff_chat:inbox' %}"
+           class="shrink-0 rounded-lg border app-border px-3 py-2 text-sm app-text transition hover:bg-black/5 dark:hover:bg-white/5">
+            ← Back
+        </a>
+
+        <div>
+            <h1 class="text-2xl font-semibold app-text">
+                Create Group
+            </h1>
+            <p class="mt-1 text-sm app-text-secondary">
+                Create a private group for staff communication.
+            </p>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <section class="app-surface rounded-xl border app-border p-5 sm:p-6">
+
+        <div class="mb-6">
+            <h2 class="font-semibold app-text">
+                Group Details
+            </h2>
+            <p class="mt-1 text-sm app-text-secondary">
+                Choose a business and provide a name for your new group.
+            </p>
+        </div>
+
+        <form method="post" class="space-y-5">
+            {% csrf_token %}
+
+            <!-- Business -->
+            <div>
+                <label for="business_id"
+                       class="mb-2 block text-sm font-medium app-text">
+                    Business
+                    <span class="text-red-500">*</span>
+                </label>
+
+                <select
+                    id="business_id"
+                    name="business_id"
+                    required
+                    class="w-full rounded-lg border app-border app-surface px-4 py-3 text-sm app-text outline-none transition focus:ring-2 focus:ring-indigo-500"
+                >
+                    <option value="">Select a business</option>
+
+                    {% for business in businesses %}
+                        <option value="{{ business.id }}"
+                            {% if request.POST.business_id == business.id|stringformat:"s" %}selected{% endif %}>
+                            {{ business.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <p class="mt-2 text-xs app-text-secondary">
+                    Only businesses where you have an active HR membership are available.
+                </p>
+            </div>
+
+            <!-- Group Name -->
+            <div>
+                <label for="name"
+                       class="mb-2 block text-sm font-medium app-text">
+                    Group Name
+                    <span class="text-red-500">*</span>
+                </label>
+
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    maxlength="120"
+                    required
+                    value="{{ request.POST.name|default:'' }}"
+                    placeholder="Example: General Staff Discussion"
+                    autocomplete="off"
+                    class="w-full rounded-lg border app-border app-surface px-4 py-3 text-sm app-text outline-none transition focus:ring-2 focus:ring-indigo-500"
+                >
+
+                <div class="mt-2 flex items-center justify-between gap-2">
+                    <p class="text-xs app-text-secondary">
+                        Choose a clear and meaningful group name.
+                    </p>
+                    <p class="shrink-0 text-xs app-text-secondary">
+                        Maximum 120 characters.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Permissions -->
+            <div class="rounded-lg border app-border p-4">
+                <h3 class="text-sm font-semibold app-text">
+                    Group Permissions
+                </h3>
+
+                <ul class="mt-3 space-y-3 text-sm app-text-secondary">
+                    <li class="flex gap-2">
+                        <span class="text-indigo-500">✓</span>
+                        <span>You will automatically become an active group member.</span>
+                    </li>
+
+                    <li class="flex gap-2">
+                        <span class="text-indigo-500">✓</span>
+                        <span>You can add or remove eligible staff members.</span>
+                    </li>
+
+                    <li class="flex gap-2">
+                        <span class="text-indigo-500">✓</span>
+                        <span>Staff can message only while they have active membership.</span>
+                    </li>
+
+                    <li class="flex gap-2">
+                        <span class="text-indigo-500">✓</span>
+                        <span>Admin and Owner accounts cannot access Staff Chat.</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex flex-col-reverse gap-3 border-t app-border pt-5 sm:flex-row sm:justify-end">
+                <a href="{% url 'staff_chat:inbox' %}"
+                   class="rounded-lg border app-border px-5 py-3 text-center text-sm font-medium app-text transition hover:bg-black/5 dark:hover:bg-white/5">
+                    Cancel
+                </a>
+
+                <button
+                    type="submit"
+                    class="btn-primary rounded-lg px-5 py-3 text-sm font-medium"
+                >
+                    Create Group
+                </button>
+            </div>
+
+        </form>
+    </section>
+
+</div>
+{% endblock %}

@@ -11,7 +11,18 @@ from channels.auth import AuthMiddlewareStack
 from channels.routing import ProtocolTypeRouter, URLRouter
 from channels.security.websocket import AllowedHostsOriginValidator
 
-from queues.routing import websocket_urlpatterns
+from queues.routing import (
+    websocket_urlpatterns as queue_websocket_urlpatterns,
+)
+from staff_chat.routing import (
+    websocket_urlpatterns as staff_chat_websocket_urlpatterns,
+)
+
+
+websocket_urlpatterns = [
+    *queue_websocket_urlpatterns,
+    *staff_chat_websocket_urlpatterns,
+]
 
 
 application = ProtocolTypeRouter({

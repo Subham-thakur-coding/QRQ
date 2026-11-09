@@ -1,0 +1,493 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mx-auto max-w-5xl space-y-5">
+
+    <!-- Header -->
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center gap-3">
+            <a href="{% url 'staff_chat:inbox' %}"
+               class="rounded-lg border app-border px-3 py-2 text-sm app-text hover:bg-black/5 dark:hover:bg-white/5">
+                ← Back
+            </a>
+
+            <div>
+                <h1 class="text-xl font-semibold app-text">
+                    {{ other_user.get_full_name|default:other_user.username }}
+                </h1>
+                <p class="text-sm app-text-secondary">Private staff conversation</p>
+            </div>
+        </div>
+
+        <!-- Connection Status -->
+        <div class="flex items-center gap-2 text-xs app-text-secondary">
+            <span id="chat-status-indicator"
+                  class="h-2.5 w-2.5 rounded-full bg-gray-400"></span>
+            <span id="chat-status-text" aria-live="polite">Connecting...</span>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    <section class="app-surface flex min-h-[420px] flex-col rounded-xl border app-border">
+
+        <div id="chat-messages"
+             role="log"
+             aria-live="polite"
+             aria-relevant="additions"
+             class="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
+
+            {% for message in chat_messages %}
+                <div class="flex {% if message.sender_id == request.user.id %}justify-end{% else %}justify-start{% endif %}">
+                    <div class="max-w-[85%] rounded-2xl px-4 py-3 sm:max-w-[70%]
+                        {% if message.sender_id == request.user.id %}
+                            bg-indigo-600 text-white
+                        {% else %}
+                            border app-border app-text
+                        {% endif %}">
+
+                        {% if message.sender_id != request.user.id %}
+                            <p class="mb-1 text-xs font-semibold opacity-80">
+                                {{ message.sender.get_full_name|default:message.sender.username }}
+                            </p>
+                        {% endif %}
+
+                        <p class="whitespace-pre-wrap break-words text-sm">{{ message.body }}</p>
+
+                        <div class="mt-2 flex items-center justify-end gap-2 text-[11px] opacity-75">
+                            <span>{{ message.created_at|date:"d M, h:i A" }}</span>
+
+                            {% if message.sender_id == request.user.id %}
+                                {% if message.read_receipts.exists %}
+                                    <span>Read</span>
+                                {% else %}
+                                    <span>Sent</span>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div id="chat-empty-state"
+                     class="flex min-h-[300px] items-center justify-center">
+                    <p class="text-sm app-text-secondary">
+                        No messages yet. Start the conversation.
+                    </p>
+                </div>
+            {% endfor %}
+
+        </div>
+
+        <!-- Message Composer -->
+        <div class="border-t app-border p-4">
+            <form id="chat-message-form" class="flex gap-2">
+                <input
+                    id="chat-message-input"
+                    type="text"
+                    maxlength="5000"
+                    autocomplete="off"
+                    placeholder="Type your message..."
+                    aria-label="Message"
+                    class="min-w-0 flex-1 rounded-lg border app-border app-surface px-4 py-3 text-sm app-text outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+
+                <button
+                    id="chat-send-button"
+                    type="submit"
+                    disabled
+                    class="btn-primary rounded-lg px-5 py-3 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                    Send
+                </button>
+            </form>
+
+            <p class="mt-2 text-xs app-text-secondary">
+                Messages are private to the two staff participants. HR monitoring is read-only.
+            </p>
+        </div>
+    </section>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const conversationId = "{{ conversation.pk }}";
+    const currentUserId = Number("{{ request.user.pk }}");
+
+    const messageContainer = document.getElementById("chat-messages");
+    const form = document.getElementById("chat-message-form");
+    const input = document.getElementById("chat-message-input");
+    const sendButton = document.getElementById("chat-send-button");
+    const statusIndicator = document.getElementById("chat-status-indicator");
+    const statusText = document.getElementById("chat-status-text");
+
+    if (!messageContainer || !form || !input || !sendButton) {
+        return;
+    }
+
+    let socket = null;
+    let reconnectTimer = null;
+    let reconnectAttempts = 0;
+    let manuallyClosed = false;
+    let permanentlyDisconnected = false;
+
+    const MAX_RECONNECT_DELAY = 15000;
+
+    function updateStatus(status, message) {
+        statusText.textContent = message;
+
+        statusIndicator.className = "h-2.5 w-2.5 rounded-full";
+
+        if (status === "connected") {
+            statusIndicator.classList.add("bg-green-500");
+        } else if (status === "connecting") {
+            statusIndicator.classList.add("bg-yellow-500");
+        } else if (status === "disconnected") {
+            statusIndicator.classList.add("bg-red-500");
+        } else {
+            statusIndicator.classList.add("bg-gray-400");
+        }
+
+        const connected = status === "connected";
+
+        input.disabled = !connected || permanentlyDisconnected;
+        sendButton.disabled = !connected || permanentlyDisconnected;
+    }
+
+    function scrollToBottom() {
+        messageContainer.scrollTop = messageContainer.scrollHeight;
+    }
+
+    function formatTimestamp(timestamp) {
+        const date = new Date(timestamp);
+
+        if (Number.isNaN(date.getTime())) {
+            return "";
+        }
+
+        return date.toLocaleString([], {
+            day: "2-digit",
+            month: "short",
+            hour: "2-digit",
+            minute: "2-digit",
+        });
+    }
+
+    function removeEmptyState() {
+        const emptyState = document.getElementById("chat-empty-state");
+
+        if (emptyState) {
+            emptyState.remove();
+        }
+    }
+
+    function showEmptyState() {
+        if (messageContainer.children.length > 0) {
+            return;
+        }
+
+        const wrapper = document.createElement("div");
+        wrapper.id = "chat-empty-state";
+        wrapper.className = "flex min-h-[300px] items-center justify-center";
+
+        const paragraph = document.createElement("p");
+        paragraph.className = "text-sm app-text-secondary";
+        paragraph.textContent = "No messages yet. Start the conversation.";
+
+        wrapper.appendChild(paragraph);
+        messageContainer.appendChild(wrapper);
+    }
+
+    function sendSocketAction(payload) {
+        if (!socket || socket.readyState !== WebSocket.OPEN) {
+            return false;
+        }
+
+        socket.send(JSON.stringify(payload));
+        return true;
+    }
+
+    function renderMessage(message) {
+        if (!message || !message.id) {
+            return;
+        }
+
+        // Prevent duplicate messages.
+        if (document.querySelector('[data-message-id="' + message.id + '"]')) {
+            return;
+        }
+
+        removeEmptyState();
+
+        const isOwnMessage = Number(message.sender_id) === currentUserId;
+
+        const row = document.createElement("div");
+        row.className = isOwnMessage
+            ? "flex justify-end"
+            : "flex justify-start";
+
+        const bubble = document.createElement("div");
+
+        bubble.className = isOwnMessage
+            ? "max-w-[85%] rounded-2xl bg-indigo-600 px-4 py-3 text-white sm:max-w-[70%]"
+            : "max-w-[85%] rounded-2xl border app-border app-text px-4 py-3 sm:max-w-[70%]";
+
+        bubble.dataset.messageId = message.id;
+
+        if (!isOwnMessage) {
+            const sender = document.createElement("p");
+            sender.className = "mb-1 text-xs font-semibold opacity-80";
+            sender.textContent = message.sender_name || "Staff member";
+            bubble.appendChild(sender);
+        }
+
+        const body = document.createElement("p");
+        body.className = "whitespace-pre-wrap break-words text-sm";
+        body.textContent = message.body || "";
+        bubble.appendChild(body);
+
+        const footer = document.createElement("div");
+        footer.className = "mt-2 flex items-center justify-end gap-2 text-[11px] opacity-75";
+
+        const timestamp = document.createElement("span");
+        timestamp.textContent = formatTimestamp(message.created_at);
+        footer.appendChild(timestamp);
+
+        if (isOwnMessage) {
+            const receipt = document.createElement("span");
+            receipt.dataset.readStatus = "true";
+
+            const hasReceipt = Array.isArray(message.read_receipts)
+                && message.read_receipts.length > 0;
+
+            receipt.textContent = hasReceipt ? "Read" : "Sent";
+            footer.appendChild(receipt);
+        }
+
+        bubble.appendChild(footer);
+        row.appendChild(bubble);
+        messageContainer.appendChild(row);
+
+        scrollToBottom();
+    }
+
+    function updateReadReceipt(receiptData) {
+        if (!receiptData || !receiptData.message_id) {
+            return;
+        }
+
+        const messageBubble = document.querySelector(
+            '[data-message-id="' + receiptData.message_id + '"]'
+        );
+
+        if (!messageBubble) {
+            return;
+        }
+
+        const readStatus = messageBubble.querySelector(
+            '[data-read-status="true"]'
+        );
+
+        if (readStatus) {
+            readStatus.textContent = "Read";
+        }
+    }
+
+    function acknowledgeIncomingMessage(message) {
+        if (!message || Number(message.sender_id) === currentUserId) {
+            return;
+        }
+
+        sendSocketAction({
+            type: "read",
+            message_id: Number(message.id),
+        });
+    }
+
+    function handleConnectionMessage(data) {
+        reconnectAttempts = 0;
+        updateStatus("connected", "Connected");
+
+        // Replace the rendered history with the latest server snapshot.
+        messageContainer.replaceChildren();
+
+        const messages = Array.isArray(data.messages)
+            ? data.messages
+            : [];
+
+        messages.forEach(function (message) {
+            renderMessage(message);
+        });
+
+        showEmptyState();
+
+        // Mark incoming history messages as read.
+        messages.forEach(function (message) {
+            acknowledgeIncomingMessage(message);
+        });
+
+        scrollToBottom();
+    }
+
+    function handleSocketMessage(event) {
+        let data;
+
+        try {
+            data = JSON.parse(event.data);
+        } catch (error) {
+            console.error("Invalid chat server response.");
+            return;
+        }
+
+        if (!data || typeof data !== "object") {
+            return;
+        }
+
+        if (data.type === "connection") {
+            handleConnectionMessage(data);
+            return;
+        }
+
+        if (data.type === "message") {
+            renderMessage(data.message);
+            acknowledgeIncomingMessage(data.message);
+            return;
+        }
+
+        if (data.type === "read_receipt") {
+            updateReadReceipt(data.receipt);
+            return;
+        }
+
+        if (data.type === "error") {
+            console.error("Chat error:", data.message);
+            updateStatus("connected", "Connected");
+        }
+    }
+
+    function scheduleReconnect() {
+        if (manuallyClosed || permanentlyDisconnected || reconnectTimer) {
+            return;
+        }
+
+        reconnectAttempts += 1;
+
+        const delay = Math.min(
+            1000 * Math.pow(2, reconnectAttempts - 1),
+            MAX_RECONNECT_DELAY
+        );
+
+        updateStatus("connecting", "Reconnecting...");
+
+        reconnectTimer = setTimeout(function () {
+            reconnectTimer = null;
+            connectWebSocket();
+        }, delay);
+    }
+
+    function connectWebSocket() {
+        if (manuallyClosed || permanentlyDisconnected) {
+            return;
+        }
+
+        if (
+            socket &&
+            (
+                socket.readyState === WebSocket.OPEN ||
+                socket.readyState === WebSocket.CONNECTING
+            )
+        ) {
+            return;
+        }
+
+        updateStatus("connecting", "Connecting...");
+
+        const protocol = window.location.protocol === "https:"
+            ? "wss:"
+            : "ws:";
+
+        const wsUrl = protocol + "//" + window.location.host
+            + "/ws/chat/dm/" + encodeURIComponent(conversationId) + "/";
+
+        try {
+            socket = new WebSocket(wsUrl);
+        } catch (error) {
+            console.error("Unable to create chat connection.");
+            scheduleReconnect();
+            return;
+        }
+
+        socket.onopen = function () {
+            // The server's connection event confirms authorization
+            // and provides the latest message history.
+            updateStatus("connecting", "Loading conversation...");
+        };
+
+        socket.onmessage = handleSocketMessage;
+
+        socket.onerror = function () {
+            updateStatus("disconnected", "Connection error");
+        };
+
+        socket.onclose = function (event) {
+            socket = null;
+
+            if (manuallyClosed) {
+                return;
+            }
+
+            // Authorization failures must not be retried indefinitely.
+            if (event.code === 4401 || event.code === 4403) {
+                permanentlyDisconnected = true;
+                updateStatus("disconnected", "Access denied");
+                return;
+            }
+
+            updateStatus("disconnected", "Disconnected");
+            scheduleReconnect();
+        };
+    }
+
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const body = input.value.trim();
+
+        if (!body || body.length > 5000) {
+            return;
+        }
+
+        const sent = sendSocketAction({
+            type: "message",
+            body: body,
+        });
+
+        if (sent) {
+            input.value = "";
+            input.focus();
+        } else {
+            updateStatus("disconnected", "Not connected");
+        }
+    });
+
+    // Start the WebSocket connection.
+    connectWebSocket();
+
+    // Clean up when leaving the page.
+    window.addEventListener("pagehide", function () {
+        manuallyClosed = true;
+
+        if (reconnectTimer) {
+            clearTimeout(reconnectTimer);
+            reconnectTimer = null;
+        }
+
+        if (socket) {
+            socket.close(1000, "Leaving chat");
+        }
+    });
+
+    scrollToBottom();
+});
+</script>
+{% endblock %}

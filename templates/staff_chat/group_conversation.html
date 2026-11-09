@@ -1,0 +1,721 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mx-auto max-w-6xl space-y-5">
+
+    <!-- Header -->
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center gap-3">
+            <a href="{% url 'staff_chat:inbox' %}"
+               class="rounded-lg border app-border px-3 py-2 text-sm app-text hover:bg-black/5 dark:hover:bg-white/5">
+                ← Back
+            </a>
+
+            <div>
+                <h1 class="text-xl font-semibold app-text">{{ group.name }}</h1>
+                <p class="text-sm app-text-secondary">
+                    Group conversation · {{ group_memberships|length }} active member{{ group_memberships|length|pluralize }}
+                </p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <span id="group-chat-status"
+                  class="rounded-full border app-border px-3 py-1.5 text-xs font-medium app-text-secondary"
+                  role="status"
+                  aria-live="polite">
+                Connecting...
+            </span>
+
+            {% if can_manage %}
+                <span class="rounded-full border app-border px-3 py-1.5 text-xs font-medium app-text-secondary">
+                    HR Group Manager
+                </span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
+
+        <!-- Conversation -->
+        <section class="app-surface flex min-h-[500px] flex-col rounded-xl border app-border lg:col-span-2">
+
+            <div id="group-chat-messages"
+                 class="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6"
+                 aria-live="polite"
+                 aria-relevant="additions">
+
+                {% for message in chat_messages %}
+                    <div class="flex {% if message.sender_id == request.user.id %}justify-end{% else %}justify-start{% endif %}">
+                        <div class="max-w-[85%] rounded-2xl px-4 py-3 sm:max-w-[75%]
+                            {% if message.sender_id == request.user.id %}
+                                bg-indigo-600 text-white
+                            {% else %}
+                                border app-border app-text
+                            {% endif %}">
+
+                            {% if message.sender_id != request.user.id %}
+                                <p class="mb-1 text-xs font-semibold opacity-80">
+                                    {{ message.sender.get_full_name|default:message.sender.username }}
+                                </p>
+                            {% endif %}
+
+                            <p class="whitespace-pre-wrap break-words text-sm">{{ message.body }}</p>
+
+                            <div class="mt-2 flex justify-end text-[11px] opacity-75">
+                                {{ message.created_at|date:"d M, h:i A" }}
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="flex min-h-[350px] items-center justify-center">
+                        <p class="text-sm app-text-secondary">
+                            No messages yet. Start the group conversation.
+                        </p>
+                    </div>
+                {% endfor %}
+
+            </div>
+
+            <!-- Composer -->
+            <div class="border-t app-border p-4">
+                <form id="group-chat-message-form" class="flex gap-2">
+                    {% csrf_token %}
+
+                    <input
+                        id="group-chat-message-input"
+                        type="text"
+                        maxlength="5000"
+                        autocomplete="off"
+                        placeholder="Type a group message..."
+                        aria-label="Group message"
+                        disabled
+                        class="min-w-0 flex-1 rounded-lg border app-border app-surface px-4 py-3 text-sm app-text outline-none focus:ring-2 focus:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+
+                    <button
+                        id="group-chat-send-button"
+                        type="submit"
+                        disabled
+                        class="btn-primary rounded-lg px-5 py-3 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50">
+                        Send
+                    </button>
+                </form>
+
+                <p id="group-chat-feedback"
+                   class="mt-2 text-xs app-text-secondary"
+                   role="status"
+                   aria-live="polite">
+                    Connecting to group conversation...
+                </p>
+            </div>
+        </section>
+
+        <!-- Members -->
+        <aside class="space-y-5">
+
+            <section class="app-surface rounded-xl border app-border p-5">
+                <h2 class="font-semibold app-text">Group Members</h2>
+
+                <div class="mt-4 space-y-3">
+                    {% for membership in group_memberships %}
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-medium app-text">
+                                    {{ membership.user.get_full_name|default:membership.user.username }}
+                                </p>
+                                <p class="text-xs app-text-secondary">
+                                    {% if membership.user_id == group.created_by_id %}
+                                        HR Group Creator
+                                    {% else %}
+                                        Staff Member
+                                    {% endif %}
+                                </p>
+                            </div>
+
+                            {% if can_manage and membership.user_id != group.created_by_id %}
+                                <form method="post"
+                                      action="{% url 'staff_chat:remove_group_member' group.id membership.user.id %}"
+                                      onsubmit="return confirm('Remove this member from the group?');">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                            class="rounded-lg border border-red-500/30 px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-500/10 dark:text-red-400">
+                                        Remove
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    {% empty %}
+                        <p class="text-sm app-text-secondary">No active members.</p>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- HR Member Management -->
+            {% if can_manage %}
+                <section class="app-surface rounded-xl border app-border p-5">
+                    <h2 class="font-semibold app-text">Add Staff Member</h2>
+
+                    {% if available_staff %}
+                        <form method="post"
+                              action="{% url 'staff_chat:add_group_member' group.id %}"
+                              class="mt-4 space-y-3">
+                            {% csrf_token %}
+
+                            <div>
+                                <label for="user_id" class="mb-2 block text-sm font-medium app-text">
+                                    Select Employee
+                                </label>
+
+                                <select
+                                    id="user_id"
+                                    name="user_id"
+                                    required
+                                    class="w-full rounded-lg border app-border app-surface px-3 py-2.5 text-sm app-text outline-none focus:ring-2 focus:ring-indigo-500">
+
+                                    <option value="" selected disabled>
+                                        Choose an employee
+                                    </option>
+
+                                    {% for employee in available_staff %}
+                                        <option value="{{ employee.id }}">
+                                            {{ employee.staff_profile.employee_id }} —
+                                            {{ employee.get_full_name|default:employee.username }}
+                                            · {{ employee.staff_profile.designation }}
+                                            · {{ employee.staff_profile.department.name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <button type="submit"
+                                    class="btn-primary w-full rounded-lg px-4 py-2.5 text-sm font-medium">
+                                Add Member
+                            </button>
+                        </form>
+                    {% else %}
+                        <p class="mt-3 text-sm app-text-secondary">
+                            No eligible employees are available to add. All eligible staff may already be group members.
+                        </p>
+                    {% endif %}
+
+                    <p class="mt-3 text-xs app-text-secondary">
+                        Only active staff members belonging to this business can be added. Existing active group members are excluded.
+                    </p>
+                </section>
+            {% endif %}
+
+        </aside>
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const container = document.getElementById("group-chat-messages");
+    const form = document.getElementById("group-chat-message-form");
+    const input = document.getElementById("group-chat-message-input");
+    const sendButton = document.getElementById("group-chat-send-button");
+    const statusElement = document.getElementById("group-chat-status");
+    const feedbackElement = document.getElementById("group-chat-feedback");
+
+    if (!container || !form || !input || !sendButton ||
+        !statusElement || !feedbackElement) {
+        return;
+    }
+
+    const groupId = "{{ group.pk|escapejs }}";
+    const currentUserId = Number("{{ request.user.pk }}");
+
+    let socket = null;
+    let reconnectTimer = null;
+    let reconnectAttempts = 0;
+    let manuallyClosed = false;
+    let connectionReady = false;
+
+    const MAX_RECONNECT_DELAY = 15000;
+
+    function setStatus(status, message) {
+        statusElement.textContent = status;
+        feedbackElement.textContent = message;
+    }
+
+    function setComposerEnabled(enabled) {
+        input.disabled = !enabled;
+        sendButton.disabled = !enabled;
+    }
+
+    function scrollToBottom() {
+        container.scrollTop = container.scrollHeight;
+    }
+
+    function showEmptyState() {
+        if (container.children.length === 0) {
+            const wrapper = document.createElement("div");
+            wrapper.id = "group-chat-empty-state";
+            wrapper.className = "flex min-h-[350px] items-center justify-center";
+
+            const paragraph = document.createElement("p");
+            paragraph.className = "text-sm app-text-secondary";
+            paragraph.textContent = "No messages yet. Start the group conversation.";
+
+            wrapper.appendChild(paragraph);
+            container.appendChild(wrapper);
+        }
+    }
+
+    function removeEmptyState() {
+        const emptyState = document.getElementById("group-chat-empty-state");
+
+        if (emptyState) {
+            emptyState.remove();
+        }
+    }
+
+    function formatTimestamp(value) {
+        if (!value) {
+            return "";
+        }
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return "";
+        }
+
+        return date.toLocaleString([], {
+            day: "2-digit",
+            month: "short",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    }
+
+    /*
+     * Build a unique list of users who have read a message.
+     * The sender is excluded because the sender does not
+     * count as a reader of their own message.
+     */
+    function getReadUsers(message) {
+        const readers = new Set();
+
+        if (!Array.isArray(message.read_receipts)) {
+            return readers;
+        }
+
+        message.read_receipts.forEach(function (receipt) {
+            if (!receipt || receipt.user_id === undefined ||
+                receipt.user_id === null) {
+                return;
+            }
+
+            const readerId = Number(receipt.user_id);
+
+            if (
+                Number.isInteger(readerId) &&
+                readerId > 0 &&
+                readerId !== Number(message.sender_id)
+            ) {
+                readers.add(readerId);
+            }
+        });
+
+        return readers;
+    }
+
+    function updateMessageReadStatus(messageElement) {
+        const status = messageElement.querySelector(
+            ".group-message-read-status"
+        );
+
+        if (!status) {
+            return;
+        }
+
+        const readers = messageElement._readUsers instanceof Set
+            ? messageElement._readUsers
+            : new Set();
+
+        messageElement._readUsers = readers;
+
+        const count = readers.size;
+
+        status.dataset.readCount = String(count);
+        status.textContent = count > 0
+            ? "Read by " + count
+            : "Sent";
+    }
+
+    function renderMessage(message) {
+        if (!message || !message.id || !message.sender_id) {
+            return;
+        }
+
+        const messageId = String(message.id);
+
+        if (container.querySelector('[data-message-id="' + messageId + '"]')) {
+            return;
+        }
+
+        removeEmptyState();
+
+        const isOwnMessage = Number(message.sender_id) === currentUserId;
+
+        const row = document.createElement("div");
+        row.className = "flex " + (isOwnMessage ? "justify-end" : "justify-start");
+        row.dataset.messageId = messageId;
+
+        const bubble = document.createElement("div");
+        bubble.className = "max-w-[85%] rounded-2xl px-4 py-3 sm:max-w-[75%] " +
+            (isOwnMessage
+                ? "bg-indigo-600 text-white"
+                : "border app-border app-text");
+
+        if (!isOwnMessage) {
+            const sender = document.createElement("p");
+            sender.className = "mb-1 text-xs font-semibold opacity-80";
+            sender.textContent = message.sender_name || "Staff Member";
+            bubble.appendChild(sender);
+        }
+
+        const body = document.createElement("p");
+        body.className = "whitespace-pre-wrap break-words text-sm";
+        body.textContent = message.body || "";
+        bubble.appendChild(body);
+
+        const footer = document.createElement("div");
+        footer.className = "mt-2 flex justify-end gap-2 text-[11px] opacity-75";
+
+        const timestamp = document.createElement("span");
+        timestamp.textContent = formatTimestamp(message.created_at);
+        footer.appendChild(timestamp);
+
+        if (isOwnMessage) {
+            const readStatus = document.createElement("span");
+            readStatus.className = "group-message-read-status";
+            footer.appendChild(readStatus);
+
+            // Initialize tracking from the receipts already in history.
+            row._readUsers = getReadUsers(message);
+            updateMessageReadStatus(row);
+        }
+
+        bubble.appendChild(footer);
+        row.appendChild(bubble);
+        container.appendChild(row);
+
+        scrollToBottom();
+    }
+
+    function sendSocketAction(payload) {
+        if (!socket || socket.readyState !== WebSocket.OPEN) {
+            return false;
+        }
+
+        try {
+            socket.send(JSON.stringify(payload));
+            return true;
+        } catch (error) {
+            console.error("Group chat send error:", error);
+            return false;
+        }
+    }
+
+    function markMessageRead(message) {
+        if (
+            message &&
+            message.id &&
+            Number(message.sender_id) !== currentUserId
+        ) {
+            sendSocketAction({
+                type: "read",
+                message_id: Number(message.id)
+            });
+        }
+    }
+
+    function renderHistory(messages) {
+        container.replaceChildren();
+
+        if (!Array.isArray(messages) || messages.length === 0) {
+            showEmptyState();
+            return;
+        }
+
+        messages.forEach(function (message) {
+            renderMessage(message);
+            markMessageRead(message);
+        });
+
+        scrollToBottom();
+    }
+
+    function handleConnectionMessage(data) {
+        if (data.chat_type !== "group") {
+            setStatus("Connection error", "Unexpected chat connection type.");
+            return;
+        }
+
+        connectionReady = true;
+        reconnectAttempts = 0;
+
+        setComposerEnabled(true);
+        setStatus("Connected", "You are connected to this group.");
+
+        renderHistory(data.messages || []);
+        input.focus();
+    }
+
+    function handleIncomingMessage(data) {
+        const message = data.message;
+
+        if (!message) {
+            return;
+        }
+
+        renderMessage(message);
+
+        if (Number(message.sender_id) !== currentUserId) {
+            markMessageRead(message);
+        }
+    }
+
+    function handleReadReceipt(data) {
+        const receipt = data.receipt;
+
+        if (
+            !receipt ||
+            !receipt.message_id ||
+            receipt.user_id === undefined ||
+            receipt.user_id === null
+        ) {
+            return;
+        }
+
+        const messageElement = container.querySelector(
+            '[data-message-id="' + String(receipt.message_id) + '"]'
+        );
+
+        if (!messageElement) {
+            return;
+        }
+
+        const readStatus = messageElement.querySelector(
+            ".group-message-read-status"
+        );
+
+        // Read receipts are displayed only on the current user's messages.
+        if (!readStatus) {
+            return;
+        }
+
+        const receiptUserId = Number(receipt.user_id);
+
+        if (
+            !Number.isInteger(receiptUserId) ||
+            receiptUserId <= 0 ||
+            receiptUserId === currentUserId
+        ) {
+            return;
+        }
+
+        if (!(messageElement._readUsers instanceof Set)) {
+            messageElement._readUsers = new Set();
+        }
+
+        // Set prevents duplicate receipt events increasing the count.
+        messageElement._readUsers.add(receiptUserId);
+
+        updateMessageReadStatus(messageElement);
+    }
+
+    function handleSocketMessage(event) {
+        let data;
+
+        try {
+            data = JSON.parse(event.data);
+        } catch (error) {
+            console.error("Invalid group chat response:", error);
+            return;
+        }
+
+        if (!data || typeof data !== "object") {
+            return;
+        }
+
+        switch (data.type) {
+            case "connection":
+                handleConnectionMessage(data);
+                break;
+
+            case "message":
+                handleIncomingMessage(data);
+                break;
+
+            case "read_receipt":
+                handleReadReceipt(data);
+                break;
+
+            case "error":
+                feedbackElement.textContent =
+                    data.message || "A chat error occurred.";
+                break;
+
+            default:
+                console.warn("Unknown group chat event:", data.type);
+        }
+    }
+
+    function scheduleReconnect() {
+        if (manuallyClosed || reconnectTimer !== null) {
+            return;
+        }
+
+        connectionReady = false;
+        setComposerEnabled(false);
+
+        const delay = Math.min(
+            1000 * Math.pow(2, reconnectAttempts),
+            MAX_RECONNECT_DELAY
+        );
+
+        reconnectAttempts += 1;
+
+        setStatus(
+            "Reconnecting...",
+            "Connection lost. Trying again in " +
+                Math.ceil(delay / 1000) + " seconds."
+        );
+
+        reconnectTimer = window.setTimeout(function () {
+            reconnectTimer = null;
+            connectWebSocket();
+        }, delay);
+    }
+
+    function connectWebSocket() {
+        if (manuallyClosed) {
+            return;
+        }
+
+        if (socket && (
+            socket.readyState === WebSocket.OPEN ||
+            socket.readyState === WebSocket.CONNECTING
+        )) {
+            return;
+        }
+
+        connectionReady = false;
+        setComposerEnabled(false);
+
+        setStatus(
+            "Connecting...",
+            "Connecting to group conversation..."
+        );
+
+        const protocol = window.location.protocol === "https:"
+            ? "wss:"
+            : "ws:";
+
+        const wsUrl = protocol + "//" + window.location.host +
+            "/ws/chat/groups/" + groupId + "/";
+
+        try {
+            socket = new WebSocket(wsUrl);
+        } catch (error) {
+            console.error("Group chat WebSocket error:", error);
+            scheduleReconnect();
+            return;
+        }
+
+        socket.onopen = function () {
+            setStatus(
+                "Connected",
+                "WebSocket connected. Loading group conversation..."
+            );
+        };
+
+        socket.onmessage = handleSocketMessage;
+
+        socket.onerror = function (error) {
+            console.error("Group chat WebSocket error:", error);
+        };
+
+        socket.onclose = function (event) {
+            connectionReady = false;
+            setComposerEnabled(false);
+
+            if (manuallyClosed) {
+                return;
+            }
+
+            if (event.code === 4401 || event.code === 4403) {
+                setStatus(
+                    "Access denied",
+                    "You are no longer authorized to access this group."
+                );
+                return;
+            }
+
+            setStatus(
+                "Disconnected",
+                "Group chat connection closed."
+            );
+
+            scheduleReconnect();
+        };
+    }
+
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        if (!connectionReady) {
+            return;
+        }
+
+        const body = input.value.trim();
+
+        if (!body) {
+            return;
+        }
+
+        if (body.length > 5000) {
+            feedbackElement.textContent =
+                "Message cannot exceed 5000 characters.";
+            return;
+        }
+
+        const sent = sendSocketAction({
+            type: "message",
+            body: body
+        });
+
+        if (sent) {
+            input.value = "";
+            input.focus();
+        } else {
+            feedbackElement.textContent =
+                "Message could not be sent. Please wait for reconnection.";
+        }
+    });
+
+    window.addEventListener("pagehide", function () {
+        manuallyClosed = true;
+        connectionReady = false;
+
+        if (reconnectTimer !== null) {
+            window.clearTimeout(reconnectTimer);
+            reconnectTimer = null;
+        }
+
+        if (socket) {
+            socket.close(1000, "Page closed");
+        }
+    });
+
+    scrollToBottom();
+    connectWebSocket();
+});
+</script>
+{% endblock %}

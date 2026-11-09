@@ -1,4 +1,5 @@
-﻿{% load static %}
+﻿
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -51,6 +52,13 @@
         {% url 'queues:staff_queue' as queue_url %}
         {% url 'billing:staff_payments' as payments_url %}
         {% url 'escalations:staff_list' as escalations_url %}
+        {% url 'staff_chat:inbox' as chat_inbox_url %}
+
+    {% elif user.role == "HR" %}
+        {% url 'staff_chat:inbox' as chat_inbox_url %}
+        {% url 'staff_chat:group_list' as chat_groups_url %}
+        {% url 'staff_chat:create_group' as chat_create_group_url %}
+        {% url 'staff_chat:monitoring_dashboard' as chat_monitoring_url %}
 
     {% elif user.role == "ADMIN" or user.role == "OWNER" %}
         {% url 'analytics:dashboard' as analytics_url %}
@@ -64,7 +72,7 @@
         <!-- Wide-screen sidebar -->
         <aside class="hidden w-64 shrink-0 flex-col border-r app-border px-4 py-6 lg:flex">
 
-            <!-- QRQ brand -->
+            <!-- QRQ / NetVibe brand -->
             <a href="{{ dashboard_url }}"
                class="mb-8 flex items-center gap-3 rounded-xl px-2 py-1"
                aria-label="QRQ dashboard">
@@ -81,7 +89,7 @@
                         QRQ
                     </span>
                     <span class="block text-xs app-text-secondary">
-                        Queue Management
+                        A NetVibe Product
                     </span>
                 </span>
             </a>
@@ -168,6 +176,32 @@
                         Escalations
                     </a>
 
+                    <a href="{{ chat_inbox_url }}"
+                       {% if request.path == chat_inbox_url or '/chat/dm/' in request.path or '/chat/groups/' in request.path %}aria-current="page"{% endif %}
+                       class="flex items-center rounded-lg border-l-2 px-3 py-2.5 text-sm transition-colors {% if request.path == chat_inbox_url or '/chat/dm/' in request.path or '/chat/groups/' in request.path %}border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}border-transparent app-text-secondary hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-300{% endif %}">
+                        Staff Chat
+                    </a>
+
+                {% elif user.role == "HR" %}
+
+                    <a href="{{ chat_inbox_url }}"
+                       {% if request.path == chat_inbox_url or '/chat/dm/' in request.path %}aria-current="page"{% endif %}
+                       class="flex items-center rounded-lg border-l-2 px-3 py-2.5 text-sm transition-colors {% if request.path == chat_inbox_url or '/chat/dm/' in request.path %}border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}border-transparent app-text-secondary hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-300{% endif %}">
+                        Staff Chat
+                    </a>
+
+                    <a href="{{ chat_groups_url }}"
+                       {% if '/chat/groups/' in request.path %}aria-current="page"{% endif %}
+                       class="flex items-center rounded-lg border-l-2 px-3 py-2.5 text-sm transition-colors {% if '/chat/groups/' in request.path %}border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}border-transparent app-text-secondary hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-300{% endif %}">
+                        Group Management
+                    </a>
+
+                    <a href="{{ chat_monitoring_url }}"
+                       {% if '/chat/monitoring/' in request.path %}aria-current="page"{% endif %}
+                       class="flex items-center rounded-lg border-l-2 px-3 py-2.5 text-sm transition-colors {% if '/chat/monitoring/' in request.path %}border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}border-transparent app-text-secondary hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-300{% endif %}">
+                        Conversation Monitoring
+                    </a>
+
                 {% elif user.role == "ADMIN" or user.role == "OWNER" %}
 
                     <a href="{{ analytics_url }}"
@@ -236,8 +270,13 @@
                                  aria-hidden="true">
                         </span>
 
-                        <span class="truncate text-base font-bold tracking-tight app-text">
-                            QRQ
+                        <span class="min-w-0">
+                            <span class="block truncate text-base font-bold tracking-tight app-text">
+                                QRQ
+                            </span>
+                            <span class="block text-xs app-text-secondary">
+                                A NetVibe Product
+                            </span>
                         </span>
                     </a>
 
@@ -257,7 +296,7 @@
                             {% endif %}
                         </p>
                         <p class="text-xs app-text-secondary">
-                            QRQ
+                            NetVibe QRQ
                         </p>
                     </div>
 
@@ -281,7 +320,7 @@
                                  stroke-linejoin="round"
                                  aria-hidden="true">
                                 <circle cx="12" cy="12" r="4"/>
-                                <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42 1.42"/>
+                                <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l-1.42 1.42m11.3-11.3 1.42 1.42"/>
                             </svg>
 
                             <svg id="theme-moon"
@@ -407,6 +446,32 @@
                             Escalations
                         </a>
 
+                        <a href="{{ chat_inbox_url }}"
+                           {% if request.path == chat_inbox_url or '/chat/dm/' in request.path or '/chat/groups/' in request.path %}aria-current="page"{% endif %}
+                           class="block rounded-lg px-3 py-2.5 text-sm {% if request.path == chat_inbox_url or '/chat/dm/' in request.path or '/chat/groups/' in request.path %}bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}app-text-secondary hover:bg-indigo-500/10{% endif %}">
+                            Staff Chat
+                        </a>
+
+                    {% elif user.role == "HR" %}
+
+                        <a href="{{ chat_inbox_url }}"
+                           {% if request.path == chat_inbox_url or '/chat/dm/' in request.path %}aria-current="page"{% endif %}
+                           class="block rounded-lg px-3 py-2.5 text-sm {% if request.path == chat_inbox_url or '/chat/dm/' in request.path %}bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}app-text-secondary hover:bg-indigo-500/10{% endif %}">
+                            Staff Chat
+                        </a>
+
+                        <a href="{{ chat_groups_url }}"
+                           {% if '/chat/groups/' in request.path %}aria-current="page"{% endif %}
+                           class="block rounded-lg px-3 py-2.5 text-sm {% if '/chat/groups/' in request.path %}bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}app-text-secondary hover:bg-indigo-500/10{% endif %}">
+                            Group Management
+                        </a>
+
+                        <a href="{{ chat_monitoring_url }}"
+                           {% if '/chat/monitoring/' in request.path %}aria-current="page"{% endif %}
+                           class="block rounded-lg px-3 py-2.5 text-sm {% if '/chat/monitoring/' in request.path %}bg-indigo-500/10 text-indigo-600 dark:text-indigo-300{% else %}app-text-secondary hover:bg-indigo-500/10{% endif %}">
+                            Conversation Monitoring
+                        </a>
+
                     {% elif user.role == "ADMIN" or user.role == "OWNER" %}
 
                         <a href="{{ analytics_url }}" {% if request.path == analytics_url %}aria-current="page"{% endif %}
@@ -483,8 +548,8 @@
                     <span class="block text-lg font-bold tracking-tight app-text">
                         QRQ
                     </span>
-                    <span class="hidden text-xs app-text-secondary sm:block">
-                        Queue Management
+                    <span class="block text-xs app-text-secondary">
+                        A NetVibe Product
                     </span>
                 </span>
             </a>
@@ -505,7 +570,7 @@
                     </a>
 
                     <a href="{% url 'accounts:password_reset' %}"
-                    class="text-xs font-medium app-link sm:text-sm">
+                       class="text-xs font-medium app-link sm:text-sm">
                         <span class="hidden sm:inline">Forgot Password?</span>
                         <span class="sm:hidden">Forgot?</span>
                     </a>
@@ -573,8 +638,8 @@
     </div>
 {% endif %}
 
-<!-- QRQ footer -->
-<footer class="mt-auto border-t app-border">
+<!-- QRQ / NetVibe footer -->
+<footer class="mt-auto border-t app-border app-surface">
     <div class="mx-auto flex w-full max-w-screen-2xl flex-col items-center justify-between gap-3 px-4 py-5 sm:flex-row sm:px-6">
 
         <a href="{% if user.is_authenticated %}{{ dashboard_url }}{% else %}{% url 'accounts:login' %}{% endif %}"
@@ -588,12 +653,13 @@
                      aria-hidden="true">
             </span>
 
-            <span class="text-sm font-bold app-text">
-                QRQ
+            <span>
+                <span class="block text-sm font-bold app-text">QRQ</span>
+                <span class="block text-xs app-text-secondary">A NetVibe Product</span>
             </span>
         </a>
 
-        <p class="text-xs app-text-secondary">
+        <p class="text-center text-xs app-text-secondary">
             Queue Management
         </p>
 

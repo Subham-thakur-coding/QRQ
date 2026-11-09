@@ -1,0 +1,121 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mx-auto max-w-6xl space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-semibold app-text">
+                Group Conversations
+            </h1>
+            <p class="mt-1 text-sm app-text-secondary">
+                View and access your active staff groups.
+            </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+            <a href="{% url 'staff_chat:inbox' %}"
+               class="rounded-lg border app-border px-4 py-2 text-sm font-medium app-text transition hover:bg-black/5 dark:hover:bg-white/5">
+                ← Chat Inbox
+            </a>
+
+            {% if request.user.role == "HR" %}
+                <a href="{% url 'staff_chat:create_group' %}"
+                   class="btn-primary rounded-lg px-4 py-2 text-sm font-medium">
+                    + Create Group
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Group List -->
+    <section class="app-surface rounded-xl border app-border p-5">
+
+        <div class="mb-5 flex items-center justify-between gap-3">
+            <h2 class="font-semibold app-text">
+                Your Groups
+            </h2>
+
+            <span class="rounded-full border app-border px-3 py-1 text-xs app-text-secondary">
+                {{ group_memberships|length }} active
+            </span>
+        </div>
+
+        {% if group_memberships %}
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+
+                {% for membership in group_memberships %}
+                    <a href="{% url 'staff_chat:group_conversation' membership.group.id %}"
+                       class="group rounded-xl border app-border p-4 transition hover:bg-black/5 dark:hover:bg-white/5">
+
+                        <div class="flex items-start justify-between gap-3">
+
+                            <div class="min-w-0">
+                                <h3 class="truncate font-semibold app-text">
+                                    {{ membership.group.name }}
+                                </h3>
+
+                                <p class="mt-2 text-xs app-text-secondary">
+                                    Created by:
+                                    {{ membership.group.created_by.get_full_name|default:membership.group.created_by.username }}
+                                </p>
+
+                                <p class="mt-1 text-xs app-text-secondary">
+                                    Last activity:
+                                    {{ membership.group.updated_at|date:"d M Y, h:i A" }}
+                                </p>
+                            </div>
+
+                            <span class="shrink-0 rounded-full border app-border px-2.5 py-1 text-xs app-text-secondary">
+                                Active
+                            </span>
+                        </div>
+
+                        <div class="mt-4 flex items-center justify-between">
+                            <span class="text-sm font-medium text-indigo-600 dark:text-indigo-400">
+                                Open Group
+                            </span>
+
+                            <span class="text-indigo-600 transition group-hover:translate-x-1 dark:text-indigo-400"
+                                  aria-hidden="true">
+                                →
+                            </span>
+                        </div>
+                    </a>
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+            <div class="flex flex-col items-center justify-center py-12 text-center">
+
+                <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-full border app-border">
+                    <span class="text-xl app-text-secondary" aria-hidden="true">
+                        #
+                    </span>
+                </div>
+
+                <h3 class="font-medium app-text">
+                    No groups available
+                </h3>
+
+                <p class="mt-2 max-w-sm text-sm app-text-secondary">
+                    You are not currently an active member of any group.
+                </p>
+
+                {% if request.user.role == "HR" %}
+                    <a href="{% url 'staff_chat:create_group' %}"
+                       class="btn-primary mt-5 rounded-lg px-4 py-2 text-sm font-medium">
+                        Create Your First Group
+                    </a>
+                {% endif %}
+
+            </div>
+        {% endif %}
+
+    </section>
+
+</div>
+{% endblock %}

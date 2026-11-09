@@ -48,4 +48,7 @@ urlpatterns = [
 
     # Staff Department
     path("staff/", include("staff.urls")),
+
+    # Staff Chat
+    path("chat/", include("staff_chat.urls")),
 ]

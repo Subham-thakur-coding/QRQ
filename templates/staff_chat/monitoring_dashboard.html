@@ -1,0 +1,139 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mx-auto max-w-6xl space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-semibold app-text">
+                Staff DM Monitoring
+            </h1>
+            <p class="mt-1 text-sm app-text-secondary">
+                Review staff direct-message conversations for your authorized businesses.
+            </p>
+        </div>
+
+        <a href="{% url 'staff_chat:inbox' %}"
+           class="rounded-lg border app-border px-4 py-2 text-center text-sm font-medium app-text transition hover:bg-black/5 dark:hover:bg-white/5">
+            ← Back to Chat
+        </a>
+    </div>
+
+    <!-- Read-only notice -->
+    <section class="rounded-xl border app-border p-4">
+        <div class="flex items-start gap-3">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border app-border text-lg app-text-secondary"
+                  aria-hidden="true">
+                ⓘ
+            </span>
+
+            <div>
+                <h2 class="text-sm font-semibold app-text">
+                    Read-only monitoring
+                </h2>
+
+                <p class="mt-1 text-sm leading-6 app-text-secondary">
+                    HR can review staff conversations but cannot send messages,
+                    join direct conversations, or act as a participant.
+                    Monitoring access is recorded in the audit log.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Conversations -->
+    <section class="app-surface rounded-xl border app-border p-5">
+
+        <div class="mb-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h2 class="text-lg font-semibold app-text">
+                    Direct Message Conversations
+                </h2>
+                <p class="mt-1 text-sm app-text-secondary">
+                    Conversations available for authorized review.
+                </p>
+            </div>
+
+            <span class="inline-flex w-fit items-center rounded-full border app-border px-3 py-1.5 text-xs font-medium app-text-secondary">
+                {{ conversations|length }} conversation{{ conversations|length|pluralize }}
+            </span>
+        </div>
+
+        {% if conversations %}
+            <div class="divide-y app-border">
+
+                {% for conversation in conversations %}
+                    <div class="flex flex-col gap-4 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
+
+                        <!-- Conversation information -->
+                        <div class="min-w-0 flex-1">
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                <p class="font-semibold app-text">
+                                    {{ conversation.participant_one.get_full_name|default:conversation.participant_one.username }}
+                                </p>
+
+                                <span class="text-sm app-text-secondary"
+                                      aria-hidden="true">
+                                    ↔
+                                </span>
+
+                                <p class="font-semibold app-text">
+                                    {{ conversation.participant_two.get_full_name|default:conversation.participant_two.username }}
+                                </p>
+                            </div>
+
+                            <div class="mt-2 space-y-1">
+                                <p class="text-xs app-text-secondary">
+                                    Business:
+                                    <span class="font-medium app-text">
+                                        {{ conversation.business.name }}
+                                    </span>
+                                </p>
+
+                                <p class="text-xs app-text-secondary">
+                                    Last activity:
+                                    {{ conversation.updated_at|date:"d M Y, h:i A" }}
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <!-- Review action -->
+                        <a href="{% url 'staff_chat:monitor_dm' conversation.id %}"
+                           class="inline-flex shrink-0 items-center justify-center rounded-lg border app-border px-4 py-2.5 text-sm font-medium app-text transition hover:bg-black/5 dark:hover:bg-white/5">
+                            Review Conversation →
+                        </a>
+
+                    </div>
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+            <!-- Empty state -->
+            <div class="flex flex-col items-center justify-center py-12 text-center">
+
+                <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-full border app-border">
+                    <span class="text-xl app-text-secondary" aria-hidden="true">
+                        ↔
+                    </span>
+                </div>
+
+                <h3 class="font-semibold app-text">
+                    No conversations available
+                </h3>
+
+                <p class="mt-2 max-w-sm text-sm app-text-secondary">
+                    Staff direct-message conversations will appear here when available.
+                </p>
+
+            </div>
+        {% endif %}
+
+    </section>
+
+</div>
+{% endblock %}

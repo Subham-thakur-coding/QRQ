@@ -1,0 +1,481 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mx-auto max-w-6xl space-y-6">
+
+    <div>
+        <h1 class="text-2xl font-semibold app-text">Staff Chat</h1>
+        <p class="mt-1 text-sm app-text-secondary">
+            Connect with colleagues and access your conversations.
+        </p>
+    </div>
+
+    <!-- One presence connection per authorized business -->
+    {% for business in businesses %}
+        <div hidden data-presence-scope-business-id="{{ business.pk }}"></div>
+    {% endfor %}
+
+    {% if dm_conversations %}
+        <section class="app-surface rounded-xl border app-border p-5">
+            <h2 class="text-lg font-semibold app-text">Private Messages</h2>
+
+            <div class="mt-3 divide-y app-border">
+                {% for conversation in dm_conversations %}
+                    <a href="{% url 'staff_chat:dm_conversation' conversation.pk %}"
+                       class="flex items-center justify-between gap-4 py-4 transition hover:opacity-80">
+
+                        <div class="min-w-0">
+                            {% if conversation.participant_one_id == request.user.pk %}
+                                <p class="truncate font-medium app-text">
+                                    {{ conversation.participant_two.get_full_name|default:conversation.participant_two.username }}
+                                </p>
+                            {% else %}
+                                <p class="truncate font-medium app-text">
+                                    {{ conversation.participant_one.get_full_name|default:conversation.participant_one.username }}
+                                </p>
+                            {% endif %}
+
+                            <p class="mt-1 text-xs app-text-secondary">
+                                {{ conversation.updated_at|date:"d M Y, h:i A" }}
+                            </p>
+                        </div>
+
+                        <span class="shrink-0 text-sm app-text-secondary">
+                            Open &rarr;
+                        </span>
+                    </a>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    {% if group_memberships %}
+        <section class="app-surface rounded-xl border app-border p-5">
+            <h2 class="text-lg font-semibold app-text">Group Conversations</h2>
+
+            <div class="mt-3 divide-y app-border">
+                {% for membership in group_memberships %}
+                    <a href="{% url 'staff_chat:group_conversation' membership.group.pk %}"
+                       class="flex items-center justify-between gap-4 py-4 transition hover:opacity-80">
+
+                        <div class="min-w-0">
+                            <p class="truncate font-medium app-text">
+                                {{ membership.group.name }}
+                            </p>
+
+                            <p class="mt-1 text-xs app-text-secondary">
+                                {{ membership.group.business.name }}
+                            </p>
+                        </div>
+
+                        <span class="shrink-0 text-sm app-text-secondary">
+                            Open &rarr;
+                        </span>
+                    </a>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    <section class="app-surface rounded-xl border app-border p-5">
+
+        <div>
+            <h2 class="text-lg font-semibold app-text">Employee Directory</h2>
+
+            <p class="mt-1 text-sm app-text-secondary">
+                {% if is_hr %}
+                    View eligible staff members and their availability.
+                {% else %}
+                    Select a colleague to start a private conversation.
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="mt-3 divide-y app-border">
+
+            {% for employee in staff_directory %}
+
+                <div class="flex items-center justify-between gap-4 py-4">
+
+                    <div class="min-w-0">
+
+                        <p class="truncate font-medium app-text">
+                            {{ employee.get_full_name|default:employee.username }}
+                        </p>
+
+                        <p class="mt-1 truncate text-xs app-text-secondary">
+                            {{ employee.staff_profile.department.name }}
+                        </p>
+
+                        {% if employee.staff_profile.designation %}
+                            <p class="mt-1 text-xs app-text-secondary">
+                                {{ employee.staff_profile.designation }}
+                            </p>
+                        {% endif %}
+
+                        <p class="mt-1 text-xs app-text-secondary"
+                           data-presence-user-id="{{ employee.pk }}"
+                           data-presence-business-id="{{ employee.staff_profile.department.business_id }}">
+
+                            <span class="inline-flex items-center gap-2">
+
+                                <span class="h-2 w-2 rounded-full bg-gray-400"
+                                      data-presence-indicator></span>
+
+                                <span data-presence-label>Offline</span>
+
+                            </span>
+                        </p>
+
+                    </div>
+
+                    {% if not is_hr %}
+                        <form method="post"
+                              action="{% url 'staff_chat:open_dm' employee.pk %}">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="shrink-0 text-sm font-medium app-text-secondary hover:opacity-70">
+                                Message &rarr;
+                            </button>
+
+                        </form>
+                    {% endif %}
+
+                </div>
+
+            {% empty %}
+
+                <p class="py-5 text-sm app-text-secondary">
+                    No eligible staff members are currently available.
+                </p>
+
+            {% endfor %}
+
+        </div>
+    </section>
+
+    {% if is_hr %}
+        <section class="app-surface rounded-xl border app-border p-5">
+
+            <h2 class="text-lg font-semibold app-text">
+                HR Management
+            </h2>
+
+            <div class="mt-3 flex flex-wrap gap-3">
+
+                <a href="{% url 'staff_chat:create_group' %}"
+                   class="text-sm font-medium app-text-secondary hover:opacity-70">
+                    Create Group &rarr;
+                </a>
+
+                <a href="{% url 'staff_chat:monitoring_dashboard' %}"
+                   class="text-sm font-medium app-text-secondary hover:opacity-70">
+                    Monitor Staff Conversations &rarr;
+                </a>
+
+            </div>
+        </section>
+    {% endif %}
+
+    {% if not dm_conversations and not group_memberships %}
+        <p class="text-sm app-text-secondary">
+            You don't have any conversations yet.
+        </p>
+    {% endif %}
+
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    const scopeElements = document.querySelectorAll(
+        "[data-presence-scope-business-id]"
+    );
+
+    const presenceRows = document.querySelectorAll(
+        "[data-presence-user-id][data-presence-business-id]"
+    );
+
+    const businessIds = new Set();
+
+    scopeElements.forEach((element) => {
+        const businessId = element.dataset.presenceScopeBusinessId;
+
+        if (businessId) {
+            businessIds.add(String(businessId));
+        }
+    });
+
+    const connections = new Map();
+
+    let pageLeaving = false;
+
+    const HEARTBEAT_INTERVAL = 30000;
+    const STABLE_CONNECTION_TIME = 30000;
+    const INITIAL_RECONNECT_DELAY = 1000;
+    const MAX_RECONNECT_DELAY = 15000;
+
+    function updateUserStatus(businessId, userId, isOnline) {
+        presenceRows.forEach((row) => {
+            if (
+                row.dataset.presenceBusinessId !== String(businessId) ||
+                row.dataset.presenceUserId !== String(userId)
+            ) {
+                return;
+            }
+
+            const indicator = row.querySelector(
+                "[data-presence-indicator]"
+            );
+
+            const label = row.querySelector(
+                "[data-presence-label]"
+            );
+
+            if (!indicator || !label) {
+                return;
+            }
+
+            indicator.classList.remove(
+                "bg-gray-400",
+                "bg-green-500"
+            );
+
+            if (isOnline) {
+                indicator.classList.add("bg-green-500");
+                label.textContent = "Online";
+            } else {
+                indicator.classList.add("bg-gray-400");
+                label.textContent = "Offline";
+            }
+        });
+    }
+
+    function setBusinessOffline(businessId) {
+        presenceRows.forEach((row) => {
+            if (
+                row.dataset.presenceBusinessId === String(businessId)
+            ) {
+                updateUserStatus(
+                    businessId,
+                    row.dataset.presenceUserId,
+                    false
+                );
+            }
+        });
+    }
+
+    function connectPresence(businessId) {
+        if (pageLeaving) {
+            return;
+        }
+
+        const state = connections.get(businessId);
+
+        if (!state || state.stopped) {
+            return;
+        }
+
+        if (
+            state.socket &&
+            (
+                state.socket.readyState === WebSocket.OPEN ||
+                state.socket.readyState === WebSocket.CONNECTING
+            )
+        ) {
+            return;
+        }
+
+        const protocol = window.location.protocol === "https:"
+            ? "wss:"
+            : "ws:";
+
+        const socketUrl =
+            `${protocol}//${window.location.host}` +
+            `/ws/chat/presence/${businessId}/`;
+
+        let socket;
+
+        try {
+            socket = new WebSocket(socketUrl);
+            state.socket = socket;
+        } catch (error) {
+            console.error(
+                "Presence WebSocket creation failed:",
+                error
+            );
+
+            scheduleReconnect(businessId);
+            return;
+        }
+
+        socket.onopen = function () {
+            clearTimeout(state.stableTimer);
+
+            state.stableTimer = setTimeout(() => {
+                if (
+                    state.socket === socket &&
+                    socket.readyState === WebSocket.OPEN
+                ) {
+                    state.reconnectDelay = INITIAL_RECONNECT_DELAY;
+                }
+            }, STABLE_CONNECTION_TIME);
+
+            clearInterval(state.heartbeatTimer);
+
+            state.heartbeatTimer = setInterval(() => {
+                if (socket.readyState === WebSocket.OPEN) {
+                    try {
+                        socket.send(JSON.stringify({
+                            type: "heartbeat"
+                        }));
+                    } catch (error) {
+                        socket.close();
+                    }
+                }
+            }, HEARTBEAT_INTERVAL);
+        };
+
+        socket.onmessage = function (event) {
+            let data;
+
+            try {
+                data = JSON.parse(event.data);
+            } catch (error) {
+                console.error(
+                    "Invalid presence WebSocket response:",
+                    error
+                );
+                return;
+            }
+
+            if (data.type === "presence_snapshot") {
+                if (!Array.isArray(data.online_user_ids)) {
+                    return;
+                }
+
+                const onlineUsers = new Set(
+                    data.online_user_ids.map(String)
+                );
+
+                presenceRows.forEach((row) => {
+                    if (
+                        row.dataset.presenceBusinessId === businessId
+                    ) {
+                        updateUserStatus(
+                            businessId,
+                            row.dataset.presenceUserId,
+                            onlineUsers.has(
+                                row.dataset.presenceUserId
+                            )
+                        );
+                    }
+                });
+
+                return;
+            }
+
+            if (
+                data.type === "presence" &&
+                (
+                    data.status === "online" ||
+                    data.status === "offline"
+                ) &&
+                Number.isInteger(data.user_id)
+            ) {
+                updateUserStatus(
+                    businessId,
+                    data.user_id,
+                    data.status === "online"
+                );
+            }
+        };
+
+        socket.onerror = function () {
+            socket.close();
+        };
+
+        socket.onclose = function (event) {
+            clearInterval(state.heartbeatTimer);
+            clearTimeout(state.stableTimer);
+
+            state.heartbeatTimer = null;
+            state.stableTimer = null;
+
+            if (state.socket === socket) {
+                state.socket = null;
+            }
+
+            setBusinessOffline(businessId);
+
+            // Do not endlessly retry authentication or authorization failures.
+            if (
+                event.code === 4401 ||
+                event.code === 4403
+            ) {
+                state.stopped = true;
+                return;
+            }
+
+            scheduleReconnect(businessId);
+        };
+    }
+
+    function scheduleReconnect(businessId) {
+        const state = connections.get(businessId);
+
+        if (!state || state.stopped || pageLeaving) {
+            return;
+        }
+
+        clearTimeout(state.reconnectTimer);
+
+        const delay = state.reconnectDelay;
+
+        state.reconnectTimer = setTimeout(() => {
+            connectPresence(businessId);
+        }, delay);
+
+        state.reconnectDelay = Math.min(
+            delay * 2,
+            MAX_RECONNECT_DELAY
+        );
+    }
+
+    businessIds.forEach((businessId) => {
+        connections.set(businessId, {
+            socket: null,
+            heartbeatTimer: null,
+            stableTimer: null,
+            reconnectTimer: null,
+            reconnectDelay: INITIAL_RECONNECT_DELAY,
+            stopped: false
+        });
+
+        connectPresence(businessId);
+    });
+
+    window.addEventListener("pagehide", function () {
+        pageLeaving = true;
+
+        connections.forEach((state) => {
+            state.stopped = true;
+
+            clearInterval(state.heartbeatTimer);
+            clearTimeout(state.stableTimer);
+            clearTimeout(state.reconnectTimer);
+
+            if (state.socket) {
+                state.socket.close();
+            }
+        });
+    });
+
+})();
+</script>
+
+{% endblock %}

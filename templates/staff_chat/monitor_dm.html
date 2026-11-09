@@ -1,0 +1,166 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mx-auto max-w-5xl space-y-5">
+
+    <!-- Header -->
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-xl font-semibold app-text">
+                Conversation Review
+            </h1>
+            <p class="mt-1 text-sm app-text-secondary">
+                HR read-only monitoring
+            </p>
+        </div>
+
+        <a href="{% url 'staff_chat:monitoring_dashboard' %}"
+           class="rounded-lg border app-border px-4 py-2 text-sm font-medium app-text transition hover:bg-black/5 dark:hover:bg-white/5">
+            ← Monitoring Dashboard
+        </a>
+    </div>
+
+    <!-- Participants -->
+    <section class="app-surface rounded-xl border app-border p-5">
+
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <h2 class="font-semibold app-text">
+                Conversation Participants
+            </h2>
+
+            <span class="w-fit rounded-full border app-border px-3 py-1 text-xs font-medium app-text-secondary">
+                Private DM
+            </span>
+        </div>
+
+        <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center">
+
+            <div class="min-w-0 flex-1 rounded-lg border app-border p-4">
+                <p class="truncate font-semibold app-text">
+                    {{ conversation.participant_one.get_full_name|default:conversation.participant_one.username }}
+                </p>
+                <p class="mt-1 text-xs app-text-secondary">
+                    Staff Participant 1
+                </p>
+            </div>
+
+            <span class="text-center text-lg app-text-secondary" aria-hidden="true">
+                ↔
+            </span>
+
+            <div class="min-w-0 flex-1 rounded-lg border app-border p-4">
+                <p class="truncate font-semibold app-text">
+                    {{ conversation.participant_two.get_full_name|default:conversation.participant_two.username }}
+                </p>
+                <p class="mt-1 text-xs app-text-secondary">
+                    Staff Participant 2
+                </p>
+            </div>
+
+        </div>
+
+        <div class="mt-4 border-t app-border pt-4">
+            <p class="text-xs app-text-secondary">
+                Business
+            </p>
+            <p class="mt-1 text-sm font-medium app-text">
+                {{ conversation.business.name }}
+            </p>
+        </div>
+
+    </section>
+
+    <!-- Read-only Notice -->
+    <section class="rounded-xl border app-border p-4">
+        <div class="flex items-start gap-3">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border app-border text-lg app-text-secondary"
+                  aria-hidden="true">
+                ⓘ
+            </span>
+
+            <div>
+                <h2 class="text-sm font-semibold app-text">
+                    Read-only access
+                </h2>
+
+                <p class="mt-1 text-sm leading-6 app-text-secondary">
+                    You can review the messages below, but you cannot send messages,
+                    join the conversation, or participate as a staff member.
+                    Your monitoring access is recorded in the audit log.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Message History -->
+    <section class="app-surface rounded-xl border app-border p-4 sm:p-6">
+
+        <div class="mb-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h2 class="font-semibold app-text">
+                    Message History
+                </h2>
+                <p class="mt-1 text-xs app-text-secondary">
+                    Messages exchanged between the two staff participants.
+                </p>
+            </div>
+
+            <span class="w-fit rounded-full border app-border px-3 py-1.5 text-xs font-medium app-text-secondary">
+                {{ chat_messages|length }} displayed
+            </span>
+        </div>
+
+        <div class="space-y-4">
+
+            {% for message in chat_messages %}
+                <div class="flex justify-start">
+
+                    <div class="max-w-[95%] rounded-2xl border app-border px-4 py-3 sm:max-w-[80%]">
+
+                        <div class="mb-2 flex flex-wrap items-center justify-between gap-3">
+
+                            <p class="text-xs font-semibold app-text">
+                                {{ message.sender.get_full_name|default:message.sender.username }}
+                            </p>
+
+                            <span class="text-[11px] app-text-secondary">
+                                {{ message.created_at|date:"d M Y, h:i A" }}
+                            </span>
+
+                        </div>
+
+                        <p class="whitespace-pre-wrap break-words text-sm leading-6 app-text">{{ message.body }}</p>
+
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <div class="flex flex-col items-center justify-center py-12 text-center">
+
+                    <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-full border app-border">
+                        <span class="text-xl app-text-secondary" aria-hidden="true">
+                            ↔
+                        </span>
+                    </div>
+
+                    <h3 class="font-medium app-text">
+                        No messages available
+                    </h3>
+
+                    <p class="mt-2 max-w-sm text-sm app-text-secondary">
+                        No messages are available in this conversation yet.
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</div>
+{% endblock %}
