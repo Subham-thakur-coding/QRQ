@@ -7,7 +7,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f8fafc" id="theme-color-meta">
     <meta name="color-scheme" content="light dark">
+    <!-- QRQ Brand Icons -->
+    <link rel="icon"
+        type="image/svg+xml"
+        href="{% static 'images/qrq-mark.svg' %}">
 
+    <link rel="icon"
+        type="image/png"
+        sizes="32x32"
+        href="{% static 'icons/favicon-32x32.png' %}">
+
+    <link rel="icon"
+        type="image/x-icon"
+        href="{% static 'icons/favicon.ico' %}">
+
+    <link rel="apple-touch-icon"
+        sizes="180x180"
+        href="{% static 'icons/apple-touch-icon.png' %}">
     <title>{% block title %}QRQ{% endblock %}</title>
 
     <!-- Apply the saved or system theme before rendering -->
@@ -74,24 +90,14 @@
 
             <!-- QRQ / NetVibe brand -->
             <a href="{{ dashboard_url }}"
-               class="mb-8 flex items-center gap-3 rounded-xl px-2 py-1"
+               class="mb-8 flex items-center rounded-xl px-2 py-1"
                aria-label="QRQ dashboard">
 
-                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-600 shadow-sm">
-                    <img src="{% static 'images/qrq-mark.svg' %}"
-                         alt=""
-                         class="h-7 w-7"
-                         aria-hidden="true">
-                </span>
-
-                <span class="min-w-0">
-                    <span class="block text-lg font-bold tracking-tight app-text">
-                        QRQ
-                    </span>
-                    <span class="block text-xs app-text-secondary">
-                        A NetVibe Product
-                    </span>
-                </span>
+                <img src="{% static 'images/qrq-logo.svg' %}"
+                     alt="QRQ — A NetVibe Product"
+                     class="h-11 w-auto max-w-full"
+                     width="230"
+                     height="64">
             </a>
 
             <!-- Workspace navigation -->
@@ -263,21 +269,11 @@
                        class="flex min-w-0 items-center gap-2.5 lg:hidden"
                        aria-label="QRQ dashboard">
 
-                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600">
-                            <img src="{% static 'images/qrq-mark.svg' %}"
-                                 alt=""
-                                 class="h-6 w-6"
-                                 aria-hidden="true">
-                        </span>
-
-                        <span class="min-w-0">
-                            <span class="block truncate text-base font-bold tracking-tight app-text">
-                                QRQ
-                            </span>
-                            <span class="block text-xs app-text-secondary">
-                                A NetVibe Product
-                            </span>
-                        </span>
+                        <img src="{% static 'images/qrq-mark.svg' %}"
+                             alt="QRQ"
+                             class="h-9 w-9 shrink-0"
+                             width="64"
+                             height="64">
                     </a>
 
                     <!-- Workspace identity -->
@@ -534,24 +530,14 @@
         <div class="mx-auto flex min-h-16 max-w-screen-2xl items-center justify-between gap-3 px-4 sm:px-6">
 
             <a href="{% url 'accounts:login' %}"
-               class="flex min-w-0 items-center gap-2.5"
+               class="flex min-w-0 items-center"
                aria-label="QRQ home">
 
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600">
-                    <img src="{% static 'images/qrq-mark.svg' %}"
-                         alt=""
-                         class="h-6 w-6"
-                         aria-hidden="true">
-                </span>
-
-                <span class="min-w-0">
-                    <span class="block text-lg font-bold tracking-tight app-text">
-                        QRQ
-                    </span>
-                    <span class="block text-xs app-text-secondary">
-                        A NetVibe Product
-                    </span>
-                </span>
+                <img src="{% static 'images/qrq-logo.svg' %}"
+                     alt="QRQ — A NetVibe Product"
+                     class="h-10 w-auto max-w-full"
+                     width="230"
+                     height="64">
             </a>
 
             <div class="ml-auto flex min-w-0 items-center gap-2 sm:gap-4">
@@ -646,12 +632,12 @@
            class="flex items-center gap-2.5"
            aria-label="QRQ home">
 
-            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600">
-                <img src="{% static 'images/qrq-mark.svg' %}"
-                     alt=""
-                     class="h-5 w-5"
-                     aria-hidden="true">
-            </span>
+            <img src="{% static 'images/qrq-mark.svg' %}"
+                 alt=""
+                 class="h-8 w-8 shrink-0"
+                 width="64"
+                 height="64"
+                 aria-hidden="true">
 
             <span>
                 <span class="block text-sm font-bold app-text">QRQ</span>

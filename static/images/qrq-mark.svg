@@ -1,8 +1,40 @@
-﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
-    <circle cx="18" cy="18" r="13" stroke="#FFFFFF" stroke-width="4"/>
-    <path d="M27.5 27.5L35 35" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
-    <path d="M12 15H21M12 20H21M12 25H18"
-          stroke="#FFFFFF"
-          stroke-width="2"
-          stroke-linecap="round"/>
+﻿
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="blue" x1="8" y1="8" x2="34" y2="48" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#22D3EE"/>
+      <stop offset="1" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="purple" x1="32" y1="20" x2="57" y2="52" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#818CF8"/>
+      <stop offset="1" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="15" y1="8" x2="49" y2="29" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#67E8F9"/>
+      <stop offset="1" stop-color="#3B82F6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Isometric cube -->
+  <path d="M32 5 56 18.5 32 32 8 18.5 32 5Z"
+        fill="url(#cyan)"/>
+  <path d="M8 18.5 32 32V59L8 45.5V18.5Z"
+        fill="url(#blue)"/>
+  <path d="M56 18.5 32 32V59L56 45.5V18.5Z"
+        fill="url(#purple)"/>
+
+  <!-- Cube edges -->
+  <path d="M8 18.5 32 32 56 18.5M32 32V59"
+        stroke="white" stroke-opacity=".75"
+        stroke-width="1.8" stroke-linejoin="round"/>
+
+  <!-- QR-inspired details -->
+  <path d="M17 22.5h5v5h-5zM25 27h3v3h-3z"
+        fill="white" fill-opacity=".95"/>
+  <path d="M17 34.5h5v5h-5zM25 39h3v3h-3z"
+        fill="#CFFAFE"/>
+  <path d="M39 31h5v5h-5zM47 35.5h3v3h-3z"
+        fill="white" fill-opacity=".95"/>
+  <path d="M39 42h5v5h-5z"
+        fill="#DDD6FE"/>
 </svg>
